@@ -28,7 +28,7 @@ namespace Donacare.Services
                 return (false, "Email sudah terdaftar.", null);
             }
 
-            string validRole = (role == "Organizer") ? "Organizer" : "Student";
+            string validRole = (role == "Penyelenggara" || role == "Organizer") ? "Penyelenggara" : "Mahasiswa";
             string hashedPassword = HashPassword(password);
 
             PenggunaPBO newUser = UserFactory.CreateUser(validRole, nama, email, hashedPassword, studentNumber);
@@ -51,9 +51,9 @@ namespace Donacare.Services
                 return (false, "Email atau password salah.", null);
             }
 
-            if (user.AccountStatus == "Suspended")
+            if (user.AccountStatus == "Ditangguhkan")
             {
-                return (false, "Akun Anda sedang dinonaktifkan oleh Admin.", null);
+                return (false, "Akun Anda sedang ditangguhkan oleh Admin.", null);
             }
 
             await LogActivityAsync(user.Id, "Login", $"Pengguna {user.Nama} ({user.Role}) berhasil login.");

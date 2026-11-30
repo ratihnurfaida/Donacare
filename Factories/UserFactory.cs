@@ -10,15 +10,15 @@ namespace Donacare.Factories
             PenggunaPBO user = role switch
             {
                 "Admin" => new Admin(),
-                "Organizer" => new Penyelenggara(),
+                "Penyelenggara" or "Organizer" => new Penyelenggara(),
                 _ => new Mahasiswa()
             };
 
             user.Nama = nama;
             user.Email = email;
             user.PasswordHash = passwordHash;
-            user.StudentNumber = role == "Student" ? studentNumber : null;
-            user.AccountStatus = "Active";
+            user.StudentNumber = (user.Role == "Mahasiswa") ? studentNumber : null;
+            user.AccountStatus = "Aktif";
             user.CreatedAt = DateTime.Now;
 
             return user;

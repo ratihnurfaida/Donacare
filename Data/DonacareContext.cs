@@ -21,12 +21,12 @@ namespace Donacare.Data
             base.OnModelCreating(modelBuilder);
 
             modelBuilder.Entity<PenggunaPBO>()
-                .ToTable("Users")
-                .HasDiscriminator<string>("Role")
+                .ToTable("pengguna")
+                .HasDiscriminator(u => u.Role)
                 .HasValue<PenggunaPBO>("Base")
                 .HasValue<Admin>("Admin")
-                .HasValue<Mahasiswa>("Student")
-                .HasValue<Penyelenggara>("Organizer");
+                .HasValue<Mahasiswa>("Mahasiswa")
+                .HasValue<Penyelenggara>("Penyelenggara");
 
             modelBuilder.Entity<PenggunaPBO>()
                 .HasIndex(u => u.Email)
@@ -34,7 +34,7 @@ namespace Donacare.Data
 
             modelBuilder.Entity<Campaign>()
                 .Property(c => c.TargetAmount)
-                .HasColumnType("decimal(18,2)");
+                .HasColumnType("decimal(15,2)");
         }
     }
 }

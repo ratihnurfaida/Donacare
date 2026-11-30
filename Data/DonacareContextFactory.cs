@@ -12,7 +12,7 @@ namespace Donacare.Data
 
             var serverVersion = new MySqlServerVersion(new Version(8, 0, 30));
             optionsBuilder.UseMySql(
-                "server=127.0.0.1;port=3306;database=donacare_db;user=root;password=;",
+                "server=127.0.0.1;port=3306;database=db_donasi_kampus;user=root;password=;",
                 serverVersion
             );
 

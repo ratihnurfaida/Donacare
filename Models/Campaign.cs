@@ -1,19 +1,44 @@
 using System;
-using Donacare.Models.PBO;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Donacare.Models
 {
-    public class Campaign : BaseEntity
+    [Table("kampanye")]
+    public class Campaign
     {
+        [Key]
+        [Column("id_kampanye")]
+        public int Id { get; set; }
+
+        [Column("id_organisasi")]
         public int OrganizationId { get; set; }
+
+        [Column("judul")]
         public string Title { get; set; } = string.Empty;
+
+        [Column("deskripsi")]
         public string Description { get; set; } = string.Empty;
+
+        [Column("target_dana")]
         public decimal TargetAmount { get; set; }
+
+        [Column("tanggal_mulai")]
         public DateTime StartDate { get; set; }
+
+        [Column("tanggal_selesai")]
         public DateTime EndDate { get; set; }
-        public string CampaignStatus { get; set; } = "Pending"; // Pending, Approved, Rejected, Closed
+
+        [Column("status_kampanye")]
+        public string CampaignStatus { get; set; } = "Menunggu"; // Menunggu, Aktif, Ditangguhkan, Ditolak, Selesai, Dibatalkan
+
+        [Column("disetujui_oleh")]
         public int? ApprovedBy { get; set; }
 
+        [Column("tanggal_dibuat")]
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+        [ForeignKey("OrganizationId")]
         public Organization? Organization { get; set; }
     }
 }

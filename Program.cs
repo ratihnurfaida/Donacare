@@ -5,12 +5,13 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Mengambil connection string dari User Secrets / appsettings.json
+// Mengambil connection string ke database db_donasi_kampus
 var connectionString = builder.Configuration
-    .GetConnectionString("DefaultConnection");
+    .GetConnectionString("DefaultConnection")
+    ?? "server=127.0.0.1;port=3306;database=db_donasi_kampus;user=root;password=;";
 
-// Menghubungkan aplikasi ke database MySQL (lewati koneksi jaringan saat EF Design-Time)
-if (!EF.IsDesignTime && !string.IsNullOrEmpty(connectionString))
+// Menghubungkan aplikasi ke database MySQL
+if (!EF.IsDesignTime)
 {
     builder.Services.AddDbContext<DonacareContext>(options =>
         options.UseMySql(
@@ -23,7 +24,7 @@ else
 {
     builder.Services.AddDbContext<DonacareContext>(options =>
         options.UseMySql(
-            "server=127.0.0.1;port=3306;database=donacare_db;user=root;password=;",
+            connectionString,
             new MySqlServerVersion(new Version(8, 0, 30))
         )
     );
@@ -46,7 +47,7 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// Seeding akun Admin default hanya saat aplikasi benar-benar dijalankan (bukan saat Add-Migration)
+// Seeding akun Admin default saat aplikasi dijalankan
 if (!EF.IsDesignTime)
 {
     using (var scope = app.Services.CreateScope())

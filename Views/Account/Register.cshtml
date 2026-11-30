@@ -22,8 +22,8 @@
                     <div class="mb-3">
                         <label class="form-label">Daftar Sebagai</label>
                         <select name="role" class="form-select" id="roleSelect" onchange="toggleNim()">
-                            <option value="Student">Mahasiswa (Donatur)</option>
-                            <option value="Organizer">Penyelenggara (Organisasi / UKM)</option>
+                            <option value="Mahasiswa">Mahasiswa (Donatur)</option>
+                            <option value="Penyelenggara">Penyelenggara (Organisasi / UKM)</option>
                         </select>
                     </div>
                     <div class="mb-3" id="nimGroup">
@@ -46,6 +46,6 @@
 <script>
     function toggleNim() {
         const role = document.getElementById('roleSelect').value;
-        document.getElementById('nimGroup').style.display = (role === 'Student') ? 'block' : 'none';
+        document.getElementById('nimGroup').style.display = (role === 'Mahasiswa') ? 'block' : 'none';
     }
 </script>

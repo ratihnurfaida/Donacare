@@ -19,7 +19,7 @@ namespace Donacare.Controllers
         {
             if (HttpContext.Session.GetInt32("UserId") != null)
             {
-                return RedirectByRole(HttpContext.Session.GetString("Role") ?? "Student");
+                return RedirectByRole(HttpContext.Session.GetString("Role") ?? "Mahasiswa");
             }
             return View();
         }
@@ -78,7 +78,7 @@ namespace Donacare.Controllers
             return role switch
             {
                 "Admin" => RedirectToAction("Dashboard", "Admin"),
-                "Organizer" => RedirectToAction("Index", "Organizer"),
+                "Penyelenggara" or "Organizer" => RedirectToAction("Index", "Organizer"),
                 _ => RedirectToAction("Index", "Student")
             };
         }

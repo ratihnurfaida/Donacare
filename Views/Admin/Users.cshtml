@@ -23,14 +23,14 @@
                 <td>@(u.StudentNumber ?? "-")</td>
                 <td><span class="badge bg-info text-dark">@u.Role</span></td>
                 <td>
-                    <span class="badge @(u.AccountStatus == "Active" ? "bg-success" : "bg-danger")">@u.AccountStatus</span>
+                    <span class="badge @(u.AccountStatus == "Aktif" ? "bg-success" : "bg-danger")">@u.AccountStatus</span>
                 </td>
                 <td>
                     @if (u.Role != "Admin")
                     {
                         <form method="post" asp-action="ToggleUserStatus" asp-route-id="@u.Id">
-                            <button type="submit" class="btn btn-sm @(u.AccountStatus == "Active" ? "btn-danger" : "btn-success")">
-                                @(u.AccountStatus == "Active" ? "Suspend" : "Aktifkan")
+                            <button type="submit" class="btn btn-sm @(u.AccountStatus == "Aktif" ? "btn-danger" : "btn-success")">
+                                @(u.AccountStatus == "Aktif" ? "Tangguhkan" : "Aktifkan")
                             </button>
                         </form>
                     }

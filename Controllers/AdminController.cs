@@ -26,8 +26,8 @@ namespace Donacare.Controllers
             if (!IsAdmin()) return RedirectToAction("Login", "Account");
 
             ViewBag.TotalUsers = await _context.Users.CountAsync();
-            ViewBag.PendingOrganizations = await _context.Organizations.CountAsync(o => o.VerificationStatus == "Pending");
-            ViewBag.PendingCampaigns = await _context.Campaigns.CountAsync(c => c.CampaignStatus == "Pending");
+            ViewBag.PendingOrganizations = await _context.Organizations.CountAsync(o => o.VerificationStatus == "Menunggu");
+            ViewBag.PendingCampaigns = await _context.Campaigns.CountAsync(c => c.CampaignStatus == "Menunggu");
             ViewBag.RecentLogs = await _context.ActivityLogs
                 .Include(l => l.User)
                 .OrderByDescending(l => l.CreatedAt)
@@ -53,7 +53,7 @@ namespace Donacare.Controllers
             var user = await _context.Users.FindAsync(id);
             if (user != null && user.Role != "Admin")
             {
-                user.AccountStatus = (user.AccountStatus == "Active") ? "Suspended" : "Active";
+                user.AccountStatus = (user.AccountStatus == "Aktif") ? "Ditangguhkan" : "Aktif";
                 await _context.SaveChangesAsync();
 
                 int adminId = HttpContext.Session.GetInt32("UserId") ?? 0;
@@ -83,7 +83,7 @@ namespace Donacare.Controllers
             if (org != null)
             {
                 int adminId = HttpContext.Session.GetInt32("UserId") ?? 0;
-                org.VerificationStatus = status;
+                org.VerificationStatus = status; // Disetujui / Ditolak
                 org.VerifiedBy = adminId;
                 await _context.SaveChangesAsync();
 
@@ -113,7 +113,7 @@ namespace Donacare.Controllers
             if (campaign != null)
             {
                 int adminId = HttpContext.Session.GetInt32("UserId") ?? 0;
-                campaign.CampaignStatus = status;
+                campaign.CampaignStatus = status; // Aktif / Ditolak
                 campaign.ApprovedBy = adminId;
                 await _context.SaveChangesAsync();
 
