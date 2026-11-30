@@ -1,0 +1,86 @@
+﻿@{
+    ViewData["Title"] = "Tambah Penerima Donasi";
+}
+
+<div class="container mt-4 mb-5">
+
+    <h2>Tambah Penerima Donasi</h2>
+
+    <p class="text-muted">
+        Kampanye: <strong>@ViewBag.CampaignTitle</strong>
+    </p>
+
+    <form asp-controller="Organizer"
+          asp-action="CreateRecipient"
+          method="post"
+          enctype="multipart/form-data">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden"
+               name="campaignId"
+               value="@ViewBag.CampaignId" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Nama Penerima</label>
+            <input type="text"
+                   name="recipientName"
+                   class="form-control"
+                   required />
+            @Html.ValidationMessage("recipientName",
+                null, new { @class = "text-danger" })
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Jenis Penerima</label>
+            <select name="recipientType"
+                    class="form-select"
+                    required>
+                <option value="">-- Pilih Jenis Penerima --</option>
+                <option value="Individu">Individu</option>
+                <option value="Kelompok">Kelompok</option>
+                <option value="Panti Asuhan">Panti Asuhan</option>
+                <option value="Masyarakat">Masyarakat</option>
+                <option value="Lainnya">Lainnya</option>
+            </select>
+            @Html.ValidationMessage("recipientType",
+                null, new { @class = "text-danger" })
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Deskripsi</label>
+            <textarea name="description"
+                      class="form-control"
+                      rows="4"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Dokumen Pendukung</label>
+            <input type="file"
+                   name="supportingDocument"
+                   class="form-control"
+                   accept=".pdf,.png" />
+
+            <small class="text-muted">
+                PDF atau PNG, maksimal 5 MB. Opsional.
+            </small>
+            @Html.ValidationMessage("supportingDocument",
+                null, new { @class = "text-danger" })
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Simpan Penerima
+        </button>
+
+        <a asp-controller="Organizer"
+           asp-action="MyCampaigns"
+           class="btn btn-secondary">
+            Kembali
+        </a>
+
+    </form>
+</div>

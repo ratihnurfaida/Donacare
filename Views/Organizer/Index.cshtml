@@ -1,0 +1,88 @@
+﻿@model Donacare.Models.Organization?
+
+@{
+    ViewData["Title"] = "Dashboard Penyelenggara";
+}
+
+<div class="container mt-4">
+
+    <h2>Dashboard Penyelenggara</h2>
+
+    <p>
+        Selamat datang,
+        @Context.Session.GetString("UserName")!
+    </p>
+
+    <div class="row mt-4">
+
+        <div class="col-md-6 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>Status Organisasi</h5>
+                    <h4>@ViewBag.OrgStatus</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>Total Kampanye</h5>
+                    <h4>@ViewBag.Campaigns</h4>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    @if (Model == null)
+    {
+        <div class="alert alert-info mt-3">
+            <h5>Organisasi Belum Terdaftar</h5>
+
+            <p>
+                Silakan daftarkan organisasi terlebih dahulu
+                sebelum mengajukan kampanye donasi.
+            </p>
+
+            <a asp-controller="Organizer"
+               asp-action="RegisterOrganization"
+               class="btn btn-primary">
+                Daftar Organisasi
+            </a>
+        </div>
+    }
+    else if (Model.VerificationStatus == "Disetujui")
+    {
+        <div class="alert alert-success mt-3">
+            <h5>Organisasi Telah Disetujui!</h5>
+
+            <p>
+                Selamat! Organisasi kamu sudah berhasil diverifikasi
+                oleh Admin. Sekarang kamu dapat mengajukan
+                kampanye donasi.
+            </p>
+
+            <a asp-controller="Organizer"
+               asp-action="CreateCampaign"
+               class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i>
+                Ajukan Kampanye
+            </a>
+
+            <a asp-controller="Organizer"
+               asp-action="MyCampaigns"
+               class="btn btn-outline-primary">
+                Kampanye Saya
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning mt-3">
+            Pendaftaran organisasi sedang menunggu atau
+            memerlukan tindak lanjut dari Admin.
+        </div>
+    }
+
+</div>

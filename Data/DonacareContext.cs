@@ -15,26 +15,119 @@ namespace Donacare.Data
         public DbSet<ActivityLog> ActivityLogs { get; set; }
         public DbSet<Organization> Organizations { get; set; }
         public DbSet<Campaign> Campaigns { get; set; }
+        public DbSet<PenerimaDonasi> Recipients { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
+            // =====================================
+            // 1. KONFIGURASI PENGGUNA
+            // =====================================
+
+            modelBuilder.Entity<PenggunaPBO>(entity =>
+            {
+                entity.ToTable("pengguna");
+
+                entity.HasKey(u => u.Id);
+
+                entity.Property(u => u.Id)
+                    .HasColumnName("id_pengguna");
+
+                entity.Property(u => u.Nama)
+                    .HasColumnName("nama_lengkap");
+
+                entity.Property(u => u.Email)
+                    .HasColumnName("email");
+
+                entity.Property(u => u.PasswordHash)
+                    .HasColumnName("kata_sandi");
+
+                entity.Property(u => u.StudentNumber)
+                    .HasColumnName("nomor_mahasiswa");
+
+                entity.Property(u => u.Role)
+                    .HasColumnName("peran")
+                    .HasColumnType("enum('Admin','Penyelenggara','Mahasiswa')")
+                    .IsRequired();
+
+                entity.Property(u => u.AccountStatus)
+                    .HasColumnName("status_akun")
+                    .HasColumnType("enum('Menunggu','Aktif','Ditangguhkan')")
+                    .IsRequired();
+
+                entity.Property(u => u.CreatedAt)
+                    .HasColumnName("tanggal_dibuat");
+
+                entity.HasIndex(u => u.Email)
+                    .IsUnique();
+            });
+
+            // Inheritance: Table Per Hierarchy (TPH)
             modelBuilder.Entity<PenggunaPBO>()
-                .ToTable("pengguna")
-                .HasDiscriminator(u => u.Role)
-                .HasValue<PenggunaPBO>("Base")
+                .HasDiscriminator<string>(nameof(PenggunaPBO.Role))
                 .HasValue<Admin>("Admin")
                 .HasValue<Mahasiswa>("Mahasiswa")
                 .HasValue<Penyelenggara>("Penyelenggara");
 
-            modelBuilder.Entity<PenggunaPBO>()
-                .HasIndex(u => u.Email)
-                .IsUnique();
+            // =====================================
+            // 2. KONFIGURASI ORGANISASI
+            // =====================================
 
-            modelBuilder.Entity<Campaign>()
-                .Property(c => c.TargetAmount)
-                .HasColumnType("decimal(15,2)");
+            modelBuilder.Entity<Organization>(entity =>
+            {
+                entity.ToTable("organisasi");
+
+                entity.HasKey(o => o.Id);
+
+                entity.HasOne(o => o.User)
+                    .WithMany()
+                    .HasForeignKey(o => o.UserId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // =====================================
+            // 3. KONFIGURASI KAMPANYE
+            // =====================================
+
+            modelBuilder.Entity<Campaign>(entity =>
+            {
+                entity.ToTable("kampanye");
+
+                entity.HasKey(c => c.Id);
+
+                entity.Property(c => c.TargetAmount)
+                    .HasColumnType("decimal(15,2)");
+
+                entity.HasOne(c => c.Organization)
+                    .WithMany()
+                    .HasForeignKey(c => c.OrganizationId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // =====================================
+            // 4. KONFIGURASI ACTIVITY LOG
+            // =====================================
+
+            modelBuilder.Entity<ActivityLog>()
+                .ToTable("log_aktivitas");
+
+            // =====================================
+            // 5. KONFIGURASI PENERIMA DONASI
+            // =====================================
+
+            modelBuilder.Entity<PenerimaDonasi>(entity =>
+            {
+                entity.ToTable("penerima_donasi");
+
+                entity.HasKey(p => p.Id);
+
+                entity.HasOne(p => p.Campaign)
+                    .WithMany()
+                    .HasForeignKey(p => p.CampaignId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
         }
     }
+
 }

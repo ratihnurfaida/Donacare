@@ -1,0 +1,136 @@
+﻿@model Donacare.Models.Campaign
+
+@{
+    ViewData["Title"] = "Edit Kampanye";
+}
+
+<div class="container mt-4 mb-5">
+
+    <h2>Edit Kampanye</h2>
+    <p class="text-muted">
+        Perbarui informasi kampanye yang telah diajukan.
+    </p>
+
+    <form asp-controller="Organizer"
+          asp-action="EditCampaign"
+          method="post"
+          enctype="multipart/form-data">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" name="id" value="@Model.Id" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Judul Kampanye</label>
+            <input type="text"
+                   name="title"
+                   class="form-control"
+                   value="@Model.Title"
+                   required />
+            @Html.ValidationMessage("title",
+                null, new { @class = "text-danger" })
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Deskripsi Kampanye</label>
+            <textarea name="description"
+                      class="form-control"
+                      rows="5"
+                      required>@Model.Description</textarea>
+            @Html.ValidationMessage("description",
+                null, new { @class = "text-danger" })
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Target Dana (Rp)</label>
+            <input type="number"
+                   name="targetAmount"
+                   class="form-control"
+                   min="1"
+                   step="0.01"
+                   value="@Model.TargetAmount"
+                   required />
+            @Html.ValidationMessage("targetAmount",
+                null, new { @class = "text-danger" })
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Tanggal Mulai</label>
+                <input type="date"
+                       name="startDate"
+                       class="form-control"
+                       value="@Model.StartDate.ToString("yyyy-MM-dd")"
+                       required />
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Tanggal Selesai</label>
+                <input type="date"
+                       name="endDate"
+                       class="form-control"
+                       value="@Model.EndDate.ToString("yyyy-MM-dd")"
+                       required />
+                @Html.ValidationMessage("endDate",
+                    null, new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Dokumen Pendukung Saat Ini</label>
+
+            @if (!string.IsNullOrEmpty(Model.SupportingDocument))
+            {
+                <p>
+                    <a href="@Model.SupportingDocument"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Lihat Dokumen Saat Ini
+                    </a>
+                </p>
+            }
+            else
+            {
+                <p class="text-muted">Belum ada dokumen.</p>
+            }
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">
+                Ganti Dokumen (Opsional)
+            </label>
+
+            <input type="file"
+                   name="supportingDocument"
+                   class="form-control"
+                   accept=".pdf,.png" />
+
+            <small class="text-muted">
+                Format PDF atau PNG, maksimal 5 MB.
+                Kosongkan jika tidak ingin mengganti dokumen.
+            </small>
+
+            @Html.ValidationMessage("supportingDocument",
+                null, new { @class = "text-danger" })
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Simpan Perubahan
+        </button>
+
+        <a asp-controller="Organizer"
+           asp-action="MyCampaigns"
+           class="btn btn-secondary">
+            Batal
+        </a>
+
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

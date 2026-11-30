@@ -1,0 +1,119 @@
+﻿
+@model Donacare.Models.PenerimaDonasi
+
+@{
+    ViewData["Title"] = "Edit Penerima Donasi";
+}
+
+<div class="container mt-4 mb-5">
+
+    <h2>Edit Penerima Donasi</h2>
+
+    <p class="text-muted">
+        Kampanye: <strong>@ViewBag.CampaignTitle</strong>
+    </p>
+
+    <form asp-controller="Organizer"
+          asp-action="EditRecipient"
+          method="post"
+          enctype="multipart/form-data">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" name="id" value="@Model.Id" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label class="form-label">Nama Penerima</label>
+            <input type="text"
+                   name="recipientName"
+                   class="form-control"
+                   value="@Model.RecipientName"
+                   required />
+            @Html.ValidationMessage("recipientName",
+                null, new { @class = "text-danger" })
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Jenis Penerima</label>
+            <select name="recipientType"
+                    class="form-select"
+                    required>
+                <option value="">-- Pilih Jenis --</option>
+                <option value="Individu"
+                        selected="@(Model.RecipientType == "Individu")">
+                    Individu
+                </option>
+                <option value="Kelompok"
+                        selected="@(Model.RecipientType == "Kelompok")">
+                    Kelompok
+                </option>
+                <option value="Panti Asuhan"
+                        selected="@(Model.RecipientType == "Panti Asuhan")">
+                    Panti Asuhan
+                </option>
+                <option value="Masyarakat"
+                        selected="@(Model.RecipientType == "Masyarakat")">
+                    Masyarakat
+                </option>
+                <option value="Lainnya"
+                        selected="@(Model.RecipientType == "Lainnya")">
+                    Lainnya
+                </option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Deskripsi</label>
+            <textarea name="description"
+                      class="form-control"
+                      rows="4">@Model.Description</textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Dokumen Saat Ini</label>
+
+            @if (!string.IsNullOrEmpty(Model.SupportingDocument))
+            {
+                <p>
+                    <a href="@Model.SupportingDocument"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Lihat Dokumen
+                    </a>
+                </p>
+            }
+            else
+            {
+                <p class="text-muted">Belum ada dokumen.</p>
+            }
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Ganti Dokumen (Opsional)</label>
+            <input type="file"
+                   name="supportingDocument"
+                   class="form-control"
+                   accept=".pdf,.png" />
+
+            <small class="text-muted">
+                PDF atau PNG, maksimal 5 MB.
+                Kosongkan jika tidak ingin mengganti dokumen.
+            </small>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Simpan Perubahan
+        </button>
+
+        <a asp-controller="Organizer"
+           asp-action="MyRecipients"
+           asp-route-campaignId="@Model.CampaignId"
+           class="btn btn-secondary">
+            Batal
+        </a>
+
+    </form>
+</div>

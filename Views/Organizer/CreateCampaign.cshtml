@@ -1,0 +1,134 @@
+﻿@{
+    ViewData["Title"] = "Ajukan Kampanye";
+}
+
+<div class="container mt-4 mb-5">
+
+    <h2>Ajukan Kampanye</h2>
+
+    <p class="text-muted">
+        Lengkapi informasi kampanye dan unggah dokumen pendukung.
+    </p>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <form asp-controller="Organizer"
+          asp-action="CreateCampaign"
+          method="post"
+          enctype="multipart/form-data">
+
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Judul Kampanye</label>
+
+            <input type="text"
+                   name="title"
+                   class="form-control"
+                   placeholder="Masukkan judul kampanye"
+                   required />
+
+            <span class="text-danger">
+                @Html.ValidationMessage("title")
+            </span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Deskripsi Kampanye</label>
+
+            <textarea name="description"
+                      class="form-control"
+                      rows="5"
+                      placeholder="Jelaskan tujuan dan kebutuhan kampanye"
+                      required></textarea>
+
+            <span class="text-danger">
+                @Html.ValidationMessage("description")
+            </span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Target Dana (Rp)</label>
+
+            <input type="number"
+                   name="targetAmount"
+                   class="form-control"
+                   min="1"
+                   step="0.01"
+                   placeholder="Contoh: 5000000"
+                   required />
+
+            <span class="text-danger">
+                @Html.ValidationMessage("targetAmount")
+            </span>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Tanggal Mulai</label>
+
+                <input type="date"
+                       name="startDate"
+                       class="form-control"
+                       required />
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Tanggal Selesai</label>
+
+                <input type="date"
+                       name="endDate"
+                       class="form-control"
+                       required />
+
+                <span class="text-danger">
+                    @Html.ValidationMessage("endDate")
+                </span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">
+                Dokumen Pendukung (PDF/PNG)
+            </label>
+
+            <input type="file"
+                   name="supportingDocument"
+                   class="form-control"
+                   accept=".pdf,.png"
+                   required />
+
+            <small class="text-muted">
+                Format PDF atau PNG dengan ukuran maksimal 5 MB.
+            </small>
+
+            <div class="text-danger">
+                @Html.ValidationMessage("supportingDocument")
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Kirim Pengajuan
+        </button>
+
+        <a asp-controller="Organizer"
+           asp-action="Index"
+           class="btn btn-secondary">
+            Kembali
+        </a>
+
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

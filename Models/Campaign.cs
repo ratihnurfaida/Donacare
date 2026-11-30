@@ -20,6 +20,9 @@ namespace Donacare.Models
         [Column("deskripsi")]
         public string Description { get; set; } = string.Empty;
 
+        [Column("dokumen_pendukung")]
+        public string? SupportingDocument { get; set; }
+
         [Column("target_dana")]
         public decimal TargetAmount { get; set; }
 

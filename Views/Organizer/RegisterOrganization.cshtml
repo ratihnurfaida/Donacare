@@ -1,0 +1,120 @@
+﻿@{
+    ViewData["Title"] = "Pendaftaran Organisasi";
+}
+
+<div class="container mt-4 mb-5">
+
+    <div class="mb-4">
+        <h2>Pendaftaran Organisasi</h2>
+        <p class="text-muted">
+            Lengkapi informasi organisasi untuk mendaftar
+            sebagai penyelenggara donasi di Donacare.
+        </p>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+
+            <form asp-controller="Organizer"
+                  asp-action="RegisterOrganization"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3"></div>
+
+                <!-- Nama Organisasi -->
+                <div class="mb-3">
+                    <label class="form-label">
+                        Nama Organisasi
+                    </label>
+
+                    <input type="text"
+                           name="organizationName"
+                           class="form-control"
+                           placeholder="Masukkan nama organisasi"
+                           required />
+                </div>
+
+                <!-- Jenis Organisasi -->
+                <div class="mb-3">
+                    <label class="form-label">
+                        Jenis Organisasi
+                    </label>
+
+                    <select name="organizationType"
+                            class="form-select"
+                            required>
+
+                        <option value="">
+                            -- Pilih Jenis Organisasi --
+                        </option>
+
+                        <option value="UKM">UKM</option>
+                        <option value="Organisasi Mahasiswa">
+                            Organisasi Mahasiswa
+                        </option>
+                        <option value="Komunitas">Komunitas</option>
+                        <option value="Lembaga Sosial">
+                            Lembaga Sosial
+                        </option>
+                        <option value="Lainnya">Lainnya</option>
+
+                    </select>
+                </div>
+
+                <!-- Deskripsi Organisasi -->
+                <div class="mb-3">
+                    <label class="form-label">
+                        Deskripsi Organisasi
+                    </label>
+
+                    <textarea name="description"
+                              class="form-control"
+                              rows="5"
+                              placeholder="Jelaskan profil, tujuan, dan kegiatan organisasi"
+                              required></textarea>
+                </div>
+
+                <!-- Dokumen Pendukung -->
+                <div class="mb-4">
+                    <label class="form-label">
+                        Dokumen Pendukung
+                    </label>
+
+                    <input type="file"
+                           name="document"
+                           class="form-control"
+                           accept=".pdf,.jpg,.jpeg,.png"
+                           required />
+
+                    <small class="text-muted">
+                        Format PDF, JPG, JPEG, atau PNG.
+                        Ukuran maksimal 5 MB.
+                    </small>
+                </div>
+
+                <!-- Tombol -->
+                <div class="d-flex gap-2">
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Kirim Pendaftaran
+                    </button>
+
+                    <a asp-controller="Organizer"
+                       asp-action="Index"
+                       class="btn btn-secondary">
+                        Kembali
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>

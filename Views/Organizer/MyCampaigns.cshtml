@@ -1,0 +1,191 @@
+﻿@model IEnumerable<Donacare.Models.Campaign>
+
+@{
+    ViewData["Title"] = "Kampanye Saya";
+}
+
+<div class="container mt-4 mb-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Kampanye Saya</h2>
+            <p class="text-muted">
+                Daftar kampanye yang telah diajukan oleh organisasi kamu.
+            </p>
+        </div>
+
+        <a asp-controller="Organizer"
+           asp-action="CreateCampaign"
+           class="btn btn-primary">
+            Ajukan Kampanye
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">
+            Belum ada kampanye yang diajukan.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>No.</th>
+                        <th>Judul Kampanye</th>
+                        <th>Target Dana</th>
+                        <th>Periode</th>
+                        <th>Status</th>
+                        <th>Dokumen Pendukung</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @{
+                        int no = 1;
+                    }
+
+                    @foreach (var campaign in Model)
+                    {
+                        <tr>
+                            <td>@no</td>
+
+                            <td>
+                                <strong>@campaign.Title</strong>
+                                <div class="text-muted small">
+                                    @campaign.Description
+                                </div>
+                            </td>
+
+                            <td>
+                                Rp @campaign.TargetAmount.ToString("N0")
+                            </td>
+
+                            <td>
+                                @campaign.StartDate.ToString("dd/MM/yyyy")
+                                -
+                                @campaign.EndDate.ToString("dd/MM/yyyy")
+                            </td>
+
+                            <td>
+                                @if (campaign.CampaignStatus == "Menunggu")
+                                {
+                                    <span class="badge bg-warning text-dark">
+                                        Menunggu
+                                    </span>
+                                }
+                                else if (campaign.CampaignStatus == "Aktif")
+                                {
+                                    <span class="badge bg-success">
+                                        Aktif
+                                    </span>
+                                }
+                                else if (campaign.CampaignStatus == "Ditolak")
+                                {
+                                    <span class="badge bg-danger">
+                                        Ditolak
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">
+                                        @campaign.CampaignStatus
+                                    </span>
+                                }
+                            </td>
+
+                            <td>
+                                @if (!string.IsNullOrEmpty(campaign.SupportingDocument))
+                                {
+                                    <a href="@campaign.SupportingDocument"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="btn btn-sm btn-outline-primary">
+                                        Lihat Dokumen
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">
+                                        Tidak ada dokumen
+                                    </span>
+                                }
+                            </td>
+
+                            
+                            <td>
+                                @if (campaign.CampaignStatus == "Menunggu" ||
+                                     campaign.CampaignStatus == "Ditolak")
+                                {
+                                    <a asp-controller="Organizer"
+                                       asp-action="EditCampaign"
+                                       asp-route-id="@campaign.Id"
+                                       class="btn btn-sm btn-warning mb-1">
+                                        Edit
+                                    </a>
+
+                                    <form asp-controller="Organizer"
+                                          asp-action="DeleteCampaign"
+                                          asp-route-id="@campaign.Id"
+                                          method="post"
+                                          class="d-inline"
+                                          onsubmit="return confirm('Apakah kamu yakin ingin menghapus kampanye ini?');">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-danger mb-1">
+                                            Hapus
+                                        </button>
+                                    </form>
+                                }
+                                else if (campaign.CampaignStatus == "Aktif")
+                                {
+                                    <a asp-controller="Organizer"
+                                       asp-action="MyRecipients"
+                                       asp-route-campaignId="@campaign.Id"
+                                       class="btn btn-sm btn-info">
+                                        Penerima Donasi
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Tidak tersedia</span>
+                                }
+                            </td>
+
+                        </tr>
+
+                        no++;
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    }
+
+    <a asp-controller="Organizer"
+       asp-action="Index"
+       class="btn btn-secondary mt-3">
+        Kembali ke Dashboard
+    </a>
+
+</div>
