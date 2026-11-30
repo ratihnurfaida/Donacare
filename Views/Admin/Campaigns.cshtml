@@ -1,0 +1,34 @@
+@model IEnumerable<Donacare.Models.Campaign>
+@{
+    ViewData["Title"] = "Verifikasi Kampanye";
+}
+<h3 class="mb-3">Verifikasi Pengajuan Kampanye</h3>
+<table class="table table-bordered align-middle">
+    <thead>
+        <tr>
+            <th>Judul Kampanye</th>
+            <th>Organisasi</th>
+            <th>Target Dana</th>
+            <th>Status</th>
+            <th>Aksi</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var c in Model)
+        {
+            <tr>
+                <td>@c.Title</td>
+                <td>@c.Organization?.OrganizationName</td>
+                <td>Rp @c.TargetAmount.ToString("N0")</td>
+                <td><span class="badge bg-secondary">@c.CampaignStatus</span></td>
+                <td>
+                    <form method="post" asp-action="ApproveCampaign" class="d-inline">
+                        <input type="hidden" name="id" value="@c.Id" />
+                        <button type="submit" name="status" value="Approved" class="btn btn-sm btn-success">Setujui</button>
+                        <button type="submit" name="status" value="Rejected" class="btn btn-sm btn-danger">Tolak</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

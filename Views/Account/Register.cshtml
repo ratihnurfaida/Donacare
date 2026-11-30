@@ -1,0 +1,51 @@
+@{
+    ViewData["Title"] = "Register - Donacare";
+}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h4 class="mb-3 text-center">Registrasi Akun Donacare</h4>
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger">@ViewBag.Error</div>
+                }
+                <form method="post" asp-action="Register">
+                    <div class="mb-3">
+                        <label class="form-label">Nama Lengkap</label>
+                        <input type="text" name="nama" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email Kampus / Pribadi</label>
+                        <input type="email" name="email" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Daftar Sebagai</label>
+                        <select name="role" class="form-select" id="roleSelect" onchange="toggleNim()">
+                            <option value="Student">Mahasiswa (Donatur)</option>
+                            <option value="Organizer">Penyelenggara (Organisasi / UKM)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3" id="nimGroup">
+                        <label class="form-label">NIM (Nomor Induk Mahasiswa)</label>
+                        <input type="text" name="studentNumber" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="password" class="form-control" required />
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Daftar</button>
+                </form>
+                <p class="mt-3 text-center mb-0">
+                    Sudah punya akun? <a asp-action="Login">Login</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    function toggleNim() {
+        const role = document.getElementById('roleSelect').value;
+        document.getElementById('nimGroup').style.display = (role === 'Student') ? 'block' : 'none';
+    }
+</script>

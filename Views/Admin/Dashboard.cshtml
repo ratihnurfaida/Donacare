@@ -1,0 +1,54 @@
+@{
+    ViewData["Title"] = "Dashboard Admin";
+}
+<h3 class="mb-4">Dashboard Admin</h3>
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white p-3">
+            <h6>Total Pengguna</h6>
+            <h2>@ViewBag.TotalUsers</h2>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-warning text-dark p-3">
+            <h6>Organisasi Menunggu Verifikasi</h6>
+            <h2>@ViewBag.PendingOrganizations</h2>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-info text-dark p-3">
+            <h6>Kampanye Menunggu Persetujuan</h6>
+            <h2>@ViewBag.PendingCampaigns</h2>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex gap-2 mb-4">
+    <a asp-action="Users" class="btn btn-outline-primary">Kelola Pengguna</a>
+    <a asp-action="Organizations" class="btn btn-outline-warning">Verifikasi Organisasi</a>
+    <a asp-action="Campaigns" class="btn btn-outline-info">Verifikasi Kampanye</a>
+    <a asp-action="ActivityLogs" class="btn btn-outline-dark">Semua Activity Logs</a>
+</div>
+
+<h5>Aktivitas Terbaru</h5>
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Waktu</th>
+            <th>Pengguna</th>
+            <th>Aktivitas</th>
+            <th>Deskripsi</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var log in ViewBag.RecentLogs)
+        {
+            <tr>
+                <td>@log.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@(log.User?.Nama ?? "System")</td>
+                <td><span class="badge bg-secondary">@log.Activity</span></td>
+                <td>@log.Description</td>
+            </tr>
+        }
+    </tbody>
+</table>

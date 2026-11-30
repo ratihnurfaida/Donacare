@@ -1,0 +1,41 @@
+@model IEnumerable<Donacare.Models.PBO.PenggunaPBO>
+@{
+    ViewData["Title"] = "Manajemen Pengguna";
+}
+<h3 class="mb-3">Manajemen Pengguna</h3>
+<table class="table table-bordered align-middle">
+    <thead>
+        <tr>
+            <th>Nama</th>
+            <th>Email</th>
+            <th>NIM</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Aksi</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td>@u.Nama</td>
+                <td>@u.Email</td>
+                <td>@(u.StudentNumber ?? "-")</td>
+                <td><span class="badge bg-info text-dark">@u.Role</span></td>
+                <td>
+                    <span class="badge @(u.AccountStatus == "Active" ? "bg-success" : "bg-danger")">@u.AccountStatus</span>
+                </td>
+                <td>
+                    @if (u.Role != "Admin")
+                    {
+                        <form method="post" asp-action="ToggleUserStatus" asp-route-id="@u.Id">
+                            <button type="submit" class="btn btn-sm @(u.AccountStatus == "Active" ? "btn-danger" : "btn-success")">
+                                @(u.AccountStatus == "Active" ? "Suspend" : "Aktifkan")
+                            </button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

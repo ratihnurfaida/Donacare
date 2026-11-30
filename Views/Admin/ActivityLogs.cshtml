@@ -1,0 +1,26 @@
+@model IEnumerable<Donacare.Models.ActivityLog>
+@{
+    ViewData["Title"] = "Activity Logs";
+}
+<h3 class="mb-3">Log Aktivitas Sistem</h3>
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Waktu</th>
+            <th>Pengguna</th>
+            <th>Aktivitas</th>
+            <th>Keterangan</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var log in Model)
+        {
+            <tr>
+                <td>@log.CreatedAt.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                <td>@(log.User?.Nama ?? "System")</td>
+                <td><span class="badge bg-dark">@log.Activity</span></td>
+                <td>@log.Description</td>
+            </tr>
+        }
+    </tbody>
+</table>
