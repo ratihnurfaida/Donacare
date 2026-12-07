@@ -1,3 +1,4 @@
+
 using Donacare.Models;
 using Donacare.Models.PBO;
 using Microsoft.EntityFrameworkCore;
@@ -11,11 +12,17 @@ namespace Donacare.Data
         {
         }
 
+        // =====================================
+        // DATABASE TABLES
+        // =====================================
+
         public DbSet<PenggunaPBO> Users { get; set; }
         public DbSet<ActivityLog> ActivityLogs { get; set; }
         public DbSet<Organization> Organizations { get; set; }
         public DbSet<Campaign> Campaigns { get; set; }
         public DbSet<PenerimaDonasi> Recipients { get; set; }
+        public DbSet<Donation> Donations { get; set; }
+        public DbSet<PaymentVerification> PaymentVerifications { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -127,7 +134,51 @@ namespace Donacare.Data
                     .HasForeignKey(p => p.CampaignId)
                     .OnDelete(DeleteBehavior.Restrict);
             });
+
+            // =====================================
+            // 6. KONFIGURASI DONASI
+            // =====================================
+
+            modelBuilder.Entity<Donation>(entity =>
+            {
+                entity.ToTable("donasi");
+
+                entity.HasKey(d => d.Id);
+
+                entity.Property(d => d.Amount)
+                    .HasColumnType("decimal(15,2)");
+
+                entity.HasOne(d => d.Campaign)
+                    .WithMany()
+                    .HasForeignKey(d => d.CampaignId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(d => d.User)
+                    .WithMany()
+                    .HasForeignKey(d => d.UserId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // =====================================
+            // 7. KONFIGURASI VERIFIKASI PEMBAYARAN
+            // =====================================
+
+            modelBuilder.Entity<PaymentVerification>(entity =>
+            {
+                entity.ToTable("verifikasi_pembayaran");
+
+                entity.HasKey(v => v.Id);
+
+                entity.HasOne(v => v.Donation)
+                    .WithMany()
+                    .HasForeignKey(v => v.DonationId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(v => v.Verifier)
+                    .WithMany()
+                    .HasForeignKey(v => v.VerifiedBy)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
         }
     }
-
 }

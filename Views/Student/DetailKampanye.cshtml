@@ -1,0 +1,45 @@
+﻿@model Donacare.Models.Campaign
+
+@{
+    ViewData["Title"] = "Detail Kampanye";
+}
+
+<div class="container mt-4">
+    <a asp-controller="Student"
+       asp-action="Dashboard"
+       class="btn btn-outline-secondary mb-3">
+        Kembali
+    </a>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h2>@Model.Title</h2>
+
+            <span class="badge bg-success">
+                @Model.CampaignStatus
+            </span>
+
+            <hr />
+
+            <h5>Deskripsi Kampanye</h5>
+            <p>@Model.Description</p>
+
+            <h5>Target Donasi</h5>
+            <p>Rp @Model.TargetAmount.ToString("N0")</p>
+
+            <h5>Periode Kampanye</h5>
+            <p>
+                @Model.StartDate.ToString("dd MMMM yyyy")
+                -
+                @Model.EndDate.ToString("dd MMMM yyyy")
+            </p>
+
+            <a asp-controller="Student"
+               asp-action="FormDonasi"
+               asp-route-id="@Model.Id"
+               class="btn btn-primary">
+                Donasi Sekarang
+            </a>
+        </div>
+    </div>
+</div>

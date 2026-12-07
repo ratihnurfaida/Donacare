@@ -1,0 +1,136 @@
+﻿@model IEnumerable<Donacare.Models.PaymentVerification>
+
+@{
+    ViewData["Title"] = "Verifikasi Donasi";
+}
+
+<div class="container mt-4">
+    <h2>Verifikasi Bukti Pembayaran Donasi</h2>
+    <p>Periksa bukti pembayaran yang telah diunggah mahasiswa.</p>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <hr />
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>ID Donasi</th>
+                        <th>Mahasiswa</th>
+                        <th>Kampanye</th>
+                        <th>Nominal</th>
+                        <th>Metode Pembayaran</th>
+                        <th>Bukti Pembayaran</th>
+                        <th>Status</th>
+                        <th>Proses</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.DonationId</td>
+
+                            <td>
+                                @(item.Donation?.User?.Nama ?? "-")
+                            </td>
+
+                            <td>
+                                @(item.Donation?.Campaign?.Title ?? "-")
+                            </td>
+
+                            <td>
+                                Rp @(item.Donation?.Amount.ToString("N0") ?? "0")
+                            </td>
+
+                            <td>
+                                @(item.Donation?.PaymentMethod ?? "-")
+                            </td>
+
+                            <td>
+                                <a href="@item.PaymentProof"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+                                    Lihat Bukti
+                                </a>
+                            </td>
+
+                            <td>@item.VerificationStatus</td>
+
+                            <td>
+                                @if (item.VerificationStatus == "Menunggu")
+                                {
+                                    <form asp-controller="Admin"
+                                          asp-action="ProsesVerifikasiDonasi"
+                                          method="post">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@item.Id" />
+
+                                        <div class="mb-2">
+                                            <input type="text"
+                                                   name="catatan"
+                                                   class="form-control"
+                                                   placeholder="Catatan (opsional)" />
+                                        </div>
+
+                                        <button type="submit"
+                                                name="status"
+                                                value="Disetujui"
+                                                class="btn btn-success btn-sm mb-1">
+                                            Setujui
+                                        </button>
+
+                                        <button type="submit"
+                                                name="status"
+                                                value="Ditolak"
+                                                class="btn btn-danger btn-sm mb-1">
+                                            Tolak
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">
+                                        Sudah diproses
+                                    </span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            Belum ada bukti pembayaran yang diunggah mahasiswa.
+        </div>
+    }
+
+    <a asp-controller="Admin"
+       asp-action="Dashboard"
+       class="btn btn-primary">
+        Kembali ke Dashboard
+    </a>
+</div>

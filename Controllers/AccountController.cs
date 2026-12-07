@@ -1,3 +1,4 @@
+
 using System.Threading.Tasks;
 using Donacare.Abstraction;
 using Microsoft.AspNetCore.Http;
@@ -19,8 +20,10 @@ namespace Donacare.Controllers
         {
             if (HttpContext.Session.GetInt32("UserId") != null)
             {
-                return RedirectByRole(HttpContext.Session.GetString("Role") ?? "Mahasiswa");
+                string role = HttpContext.Session.GetString("Role") ?? "Mahasiswa";
+                return RedirectByRole(role);
             }
+
             return View();
         }
 
@@ -28,6 +31,7 @@ namespace Donacare.Controllers
         public async Task<IActionResult> Login(string email, string password)
         {
             var result = await _authService.LoginAsync(email, password);
+
             if (!result.Success || result.User == null)
             {
                 ViewBag.Error = result.Message;
@@ -38,7 +42,8 @@ namespace Donacare.Controllers
             HttpContext.Session.SetString("UserName", result.User.Nama);
             HttpContext.Session.SetString("Role", result.User.Role);
 
-            return Redirect(result.User.GetDashboardUrl());
+            // Arahkan pengguna sesuai role
+            return RedirectByRole(result.User.Role);
         }
 
         [HttpGet]
@@ -48,9 +53,16 @@ namespace Donacare.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Register(string nama, string email, string password, string role, string? studentNumber)
+        public async Task<IActionResult> Register(
+            string nama,
+            string email,
+            string password,
+            string role,
+            string? studentNumber)
         {
-            var result = await _authService.RegisterAsync(nama, email, password, role, studentNumber);
+            var result = await _authService.RegisterAsync(
+                nama, email, password, role, studentNumber);
+
             if (!result.Success)
             {
                 ViewBag.Error = result.Message;
@@ -64,12 +76,17 @@ namespace Donacare.Controllers
         public async Task<IActionResult> Logout()
         {
             int? userId = HttpContext.Session.GetInt32("UserId");
+
             if (userId.HasValue)
             {
-                await _authService.LogActivityAsync(userId.Value, "Logout", "Pengguna keluar dari sistem.");
+                await _authService.LogActivityAsync(
+                    userId.Value,
+                    "Logout",
+                    "Pengguna keluar dari sistem.");
             }
 
             HttpContext.Session.Clear();
+
             return RedirectToAction("Login");
         }
 
@@ -78,8 +95,14 @@ namespace Donacare.Controllers
             return role switch
             {
                 "Admin" => RedirectToAction("Dashboard", "Admin"),
-                "Penyelenggara" or "Organizer" => RedirectToAction("Index", "Organizer"),
-                _ => RedirectToAction("Index", "Student")
+
+                "Penyelenggara" or "Organizer" =>
+                    RedirectToAction("Index", "Organizer"),
+
+                "Mahasiswa" =>
+                    RedirectToAction("Dashboard", "Student"),
+
+                _ => RedirectToAction("Login")
             };
         }
     }

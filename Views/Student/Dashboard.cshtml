@@ -1,0 +1,61 @@
+﻿@model IEnumerable<Donacare.Models.Campaign>
+
+@{
+    ViewData["Title"] = "Dashboard Mahasiswa";
+}
+
+<div class="container mt-4">
+    <h2>Selamat Datang, @Context.Session.GetString("UserName")!</h2>
+    <p>Temukan kampanye dan salurkan donasi untuk membantu sesama.</p>
+
+    <hr />
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4>Kampanye Aktif</h4>
+        <a asp-controller="Student"
+           asp-action="RiwayatDonasi"
+           class="btn btn-outline-primary">
+            Riwayat Donasi
+        </a>
+    </div>
+
+    <div class="row">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var campaign in Model)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">@campaign.Title</h5>
+
+                            <p class="card-text">
+                                @campaign.Description
+                            </p>
+
+                            <p>
+                                <strong>Target Dana:</strong>
+                                Rp @campaign.TargetAmount.ToString("N0")
+                            </p>
+
+                            <a asp-controller="Student"
+                               asp-action="DetailKampanye"
+                               asp-route-id="@campaign.Id"
+                               class="btn btn-primary">
+                                Lihat Detail
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12">
+                <div class="alert alert-info">
+                    Belum ada kampanye aktif saat ini.
+                </div>
+            </div>
+        }
+    </div>
+</div>

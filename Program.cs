@@ -1,6 +1,9 @@
+
 using Donacare.Abstraction;
+using Donacare.Abstractions.PBO;
 using Donacare.Data;
 using Donacare.Services;
+using Donacare.Services.PBO;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -30,7 +33,7 @@ else
     );
 }
 
-// Mendaftarkan layanan Session untuk menyimpan status login
+// Mendaftarkan layanan Session
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
@@ -39,8 +42,15 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
-// Mendaftarkan Dependency Injection untuk Modul Anggota 1
+// =====================================
+// DEPENDENCY INJECTION
+// =====================================
+
+// Modul Anggota 1: Authentication
 builder.Services.AddScoped<IAuthService, AuthService>();
+
+// Modul Anggota 3: Donation
+builder.Services.AddScoped<IDonationService, DonationService>();
 
 // Menambahkan layanan MVC
 builder.Services.AddControllersWithViews();
@@ -52,7 +62,9 @@ if (!EF.IsDesignTime)
 {
     using (var scope = app.Services.CreateScope())
     {
-        var authService = scope.ServiceProvider.GetRequiredService<IAuthService>();
+        var authService = scope.ServiceProvider
+            .GetRequiredService<IAuthService>();
+
         await authService.SeedDefaultAdminAsync();
     }
 }

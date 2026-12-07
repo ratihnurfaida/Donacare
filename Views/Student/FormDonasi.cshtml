@@ -1,0 +1,58 @@
+﻿@model Donacare.Models.Campaign
+
+@{
+    ViewData["Title"] = "Form Donasi";
+}
+
+<div class="container mt-4">
+    <a asp-controller="Student"
+       asp-action="DetailKampanye"
+       asp-route-id="@Model.Id"
+       class="btn btn-outline-secondary mb-3">
+        Kembali
+    </a>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h2>Form Donasi</h2>
+            <h5>@Model.Title</h5>
+
+            <hr />
+
+            <form asp-controller="Student"
+                  asp-action="ProsesDonasi"
+                  method="post">
+
+                <input type="hidden"
+                       name="CampaignId"
+                       value="@Model.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label">Nominal Donasi (Rp)</label>
+                    <input type="number"
+                           name="Amount"
+                           class="form-control"
+                           min="1"
+                           step="1000"
+                           placeholder="Contoh: 50000"
+                           required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Metode Pembayaran</label>
+                    <select name="PaymentMethod"
+                            class="form-select"
+                            required>
+                        <option value="">-- Pilih Metode --</option>
+                        <option value="Transfer Bank">Transfer Bank</option>
+                        <option value="E-Wallet">E-Wallet</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Lanjutkan Donasi
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,55 @@
+﻿@{
+    ViewData["Title"] = "Upload Bukti Pembayaran";
+    int donationId = ViewBag.DonationId;
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h2>Upload Bukti Pembayaran</h2>
+
+            <p>
+                Silakan unggah bukti transfer untuk transaksi donasi
+                kamu.
+            </p>
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger">
+                    @TempData["Error"]
+                </div>
+            }
+
+            <form asp-controller="Student"
+                  asp-action="UploadBukti"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                <input type="hidden"
+                       name="donationId"
+                       value="@donationId" />
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        Bukti Pembayaran
+                    </label>
+
+                    <input type="file"
+                           name="file"
+                           class="form-control"
+                           accept=".jpg,.jpeg,.png,.pdf"
+                           required />
+
+                    <small class="text-muted">
+                        Format yang diterima: JPG, JPEG, PNG, atau PDF.
+                        Maksimal 2 MB.
+                    </small>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Kirim Bukti Pembayaran
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

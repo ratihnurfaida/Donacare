@@ -1,0 +1,104 @@
+﻿@model IEnumerable<Donacare.Models.Donation>
+
+@{
+    ViewData["Title"] = "Riwayat Donasi";
+
+    var statuses = ViewBag.VerificationStatuses
+        as Dictionary<int, string>
+        ?? new Dictionary<int, string>();
+}
+
+<div class="container mt-4">
+    <h2>Riwayat Donasi Saya</h2>
+    <p>Daftar transaksi donasi yang pernah kamu lakukan.</p>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <hr />
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Kampanye</th>
+                        <th>Nominal</th>
+                        <th>Metode Pembayaran</th>
+                        <th>Tanggal</th>
+                        <th>Status Donasi</th>
+                        <th>Status Bukti</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @{
+                        int no = 1;
+                    }
+
+                    @foreach (var donation in Model)
+                    {
+                        <tr>
+                            <td>@no</td>
+
+                            <td>
+                                @(donation.Campaign?.Title ?? "-")
+                            </td>
+
+                            <td>
+                                Rp @donation.Amount.ToString("N0")
+                            </td>
+
+                            <td>@donation.PaymentMethod</td>
+
+                            <td>
+                                @donation.DonationDate.ToString("dd-MM-yyyy")
+                            </td>
+
+                            <td>@donation.DonationStatus</td>
+
+                            <td>
+                                @if (statuses.TryGetValue(
+                                    donation.Id, out var status))
+                                {
+                                    @status
+                                }
+                                else
+                                {
+                                    <span>Belum diunggah</span>
+                                }
+                            </td>
+                        </tr>
+
+                        no++;
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            Kamu belum memiliki riwayat donasi.
+        </div>
+    }
+
+    <a asp-controller="Student"
+       asp-action="Dashboard"
+       class="btn btn-primary">
+        Kembali ke Dashboard
+    </a>
+</div>
