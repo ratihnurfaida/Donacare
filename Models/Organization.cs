@@ -24,6 +24,26 @@ namespace Donacare.Models
         [Column("deskripsi")]
         public string Description { get; set; } = string.Empty;
 
+        [StringLength(100)]
+        [Column("nama_bank")]
+        public string? BankName { get; set; }
+
+        [StringLength(100)]
+        [Column("nomor_rekening")]
+        public string? BankAccountNumber { get; set; }
+
+        [StringLength(100)]
+        [Column("nama_pemilik_rekening")]
+        public string? BankAccountName { get; set; }
+
+        [StringLength(30)]
+        [Column("nomor_kontak")]
+        public string? ContactPhone { get; set; }
+
+        [StringLength(500)]
+        [Column("alamat_organisasi")]
+        public string? Address { get; set; }
+
         [Column("dokumen_path")]
         public string? DocumentPath { get; set; }
 

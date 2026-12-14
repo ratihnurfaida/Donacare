@@ -1,0 +1,89 @@
+@model Donacare.Models.TransparencyReportViewModel
+@{
+    ViewData["Title"] = "Transparansi Dana";
+}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+    <div class="page-heading"><span class="eyebrow">Laporan publik</span><h2>Transparansi Dana</h2><p class="text-muted mb-0">Dana terkumpul menghitung donasi terverifikasi. Dana tersalurkan menghitung bukti penyaluran yang disetujui Admin.</p></div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="ExportTransparency" asp-route-format="csv" class="btn btn-outline-primary">Ekspor CSV</a>
+        <a asp-action="ExportTransparency" asp-route-format="txt" class="btn btn-outline-secondary">Ekspor TXT</a>
+    </div>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-md-6"><div class="card metric-card"><div class="card-body"><div class="metric-label">Total dana terkumpul</div><p class="metric-value">Rp @Model.TotalCollected.ToString("N0")</p></div></div></div>
+    <div class="col-md-6"><div class="card metric-card"><div class="card-body"><div class="metric-label">Total dana tersalurkan</div><p class="metric-value">Rp @Model.TotalDisbursed.ToString("N0")</p></div></div></div>
+</div>
+@if (Model.Campaigns.Any())
+{
+    <div class="row g-3">
+            @foreach (var campaign in Model.Campaigns)
+            {
+                var collapseId = $"campaignDonations{campaign.CampaignId}";
+                <div class="col-12">
+                    <section class="card border-0 shadow-sm overflow-hidden">
+                        <button class="card-header bg-white border-0 text-start p-3 p-md-4 w-100"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#@collapseId"
+                                aria-expanded="false"
+                                aria-controls="@collapseId">
+                            <div class="d-flex justify-content-between align-items-center gap-3">
+                                <div>
+                                    <h3 class="h5 mb-1">@campaign.CampaignTitle</h3>
+                                    <span class="small text-muted">@campaign.Donations.Count donasi terverifikasi · klik untuk melihat rincian</span>
+                                </div>
+                                <span class="text-end">
+                                    <span class="d-block small text-muted">Dana terkumpul</span>
+                                    <strong class="text-success">Rp @campaign.Collected.ToString("N0")</strong>
+                                </span>
+                            </div>
+                            <div class="row g-2 mt-2">
+                                <div class="col-sm-6"><span class="small text-muted">Dana tersalurkan</span><div class="fw-semibold">Rp @campaign.Disbursed.ToString("N0")</div></div>
+                                <div class="col-sm-6"><span class="small text-muted">Saldo tercatat</span><div class="fw-semibold">Rp @((campaign.Collected - campaign.Disbursed).ToString("N0"))</div></div>
+                            </div>
+                        </button>
+                        <div id="@collapseId" class="collapse">
+                            <div class="card-body border-top p-3 p-md-4">
+                                @if (campaign.Donations.Any())
+                                {
+                                    <div class="table-responsive">
+                                        <table class="table table-hover align-middle mb-0">
+                                            <thead><tr><th>Donatur</th><th>Tanggal dan waktu</th><th class="text-end">Nominal</th></tr></thead>
+                                            <tbody>
+                                                @foreach (var donation in campaign.Donations)
+                                                {
+                                                    <tr>
+                                                        <td><span class="badge rounded-pill bg-light text-dark border">@donation.DonorInitials</span></td>
+                                                        <td>@donation.DonationDate.ToString("dd MMM yyyy, HH:mm")</td>
+                                                        <td class="text-end fw-semibold">Rp @donation.Amount.ToString("N0")</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                            <tfoot>
+                                                <tr class="fw-bold border-top">
+                                                    <td colspan="2">Total donasi terverifikasi</td>
+                                                    <td class="text-end text-success">Rp @campaign.Collected.ToString("N0")</td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <p class="text-muted mb-0">Belum ada donasi terverifikasi untuk kampanye ini.</p>
+                                }
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            }
+    </div>
+    <div class="card border-success mt-3">
+        <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <strong>Total dana dari seluruh kampanye</strong>
+            <strong class="text-success">Rp @Model.TotalCollected.ToString("N0") terkumpul</strong>
+        </div>
+    </div>
+}
+else { <div class="alert alert-info">Belum ada data kampanye.</div> }

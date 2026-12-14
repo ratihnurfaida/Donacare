@@ -1,0 +1,36 @@
+@model IEnumerable<Donacare.Models.CampaignComplaint>
+@{
+    ViewData["Title"] = "Pengaduan Kampanye";
+}
+
+<h2>Pengaduan Kampanye</h2>
+@if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
+@if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+@if (Model.Any())
+{
+    @foreach (var item in Model)
+    {
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between"><span>@item.Campaign?.Title · @item.Reporter?.Nama</span><span class="badge bg-secondary">@item.Status</span></div>
+            <div class="card-body">
+                <p class="text-muted small">Dikirim @item.CreatedAt.ToString("dd MMM yyyy HH:mm")</p>
+                <p class="mb-3">@item.Complaint</p>
+                @if (item.Resolution != null) { <p><strong>Tindak lanjut:</strong> @item.Resolution</p> }
+                <form asp-action="HandleComplaint" method="post" class="row g-2">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@item.Id" />
+                    <div class="col-md-3">
+                        <select name="status" class="form-select">
+                            <option value="Diproses" selected="@(item.Status == "Diproses")">Diproses</option>
+                            <option value="Selesai" selected="@(item.Status == "Selesai")">Selesai</option>
+                            <option value="Ditolak" selected="@(item.Status == "Ditolak")">Ditolak</option>
+                        </select>
+                    </div>
+                    <div class="col-md-7"><input name="resolution" maxlength="2000" class="form-control" value="@item.Resolution" placeholder="Tindak lanjut (wajib saat selesai/ditolak)" /></div>
+                    <div class="col-md-2"><button class="btn btn-primary w-100">Simpan</button></div>
+                </form>
+            </div>
+        </div>
+    }
+}
+else { <div class="alert alert-info">Belum ada pengaduan kampanye.</div> }

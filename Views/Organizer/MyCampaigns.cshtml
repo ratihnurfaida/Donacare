@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Kampanye Saya";
+    var verifiedDonationTotals = ViewBag.VerifiedDonationTotals as Dictionary<int, decimal> ?? new Dictionary<int, decimal>();
 }
 
 <div class="container mt-4 mb-5">
@@ -51,6 +52,7 @@
                         <th>No.</th>
                         <th>Judul Kampanye</th>
                         <th>Target Dana</th>
+                        <th>Dana Terkumpul</th>
                         <th>Periode</th>
                         <th>Status</th>
                         <th>Dokumen Pendukung</th>
@@ -78,6 +80,8 @@
                             <td>
                                 Rp @campaign.TargetAmount.ToString("N0")
                             </td>
+
+                            <td>Rp @verifiedDonationTotals.GetValueOrDefault(campaign.Id).ToString("N0")</td>
 
                             <td>
                                 @campaign.StartDate.ToString("dd/MM/yyyy")
@@ -132,16 +136,16 @@
 
                             
                             <td>
-                                @if (campaign.CampaignStatus == "Menunggu" ||
-                                     campaign.CampaignStatus == "Ditolak")
-                                {
+                                <div class="d-flex flex-wrap gap-2">
                                     <a asp-controller="Organizer"
                                        asp-action="EditCampaign"
                                        asp-route-id="@campaign.Id"
-                                       class="btn btn-sm btn-warning mb-1">
-                                        Edit
+                                       class="btn btn-sm btn-outline-primary">
+                                        Edit Kampanye
                                     </a>
-
+                                @if (campaign.CampaignStatus == "Menunggu" ||
+                                     campaign.CampaignStatus == "Ditolak")
+                                {
                                     <form asp-controller="Organizer"
                                           asp-action="DeleteCampaign"
                                           asp-route-id="@campaign.Id"
@@ -159,17 +163,26 @@
                                 }
                                 else if (campaign.CampaignStatus == "Aktif")
                                 {
-                                    <a asp-controller="Organizer"
-                                       asp-action="MyRecipients"
-                                       asp-route-campaignId="@campaign.Id"
-                                       class="btn btn-sm btn-info">
-                                        Penerima Donasi
-                                    </a>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <a asp-controller="Organizer"
+                                           asp-action="MyRecipients"
+                                           asp-route-campaignId="@campaign.Id"
+                                           class="btn btn-sm btn-info">
+                                            Penerima Donasi
+                                        </a>
+                                        <a asp-controller="Organizer"
+                                           asp-action="CampaignDonors"
+                                           asp-route-campaignId="@campaign.Id"
+                                           class="btn btn-sm btn-outline-primary">
+                                            Lihat Donatur
+                                        </a>
+                                    </div>
                                 }
                                 else
                                 {
                                     <span class="text-muted">Tidak tersedia</span>
                                 }
+                                </div>
                             </td>
 
                         </tr>

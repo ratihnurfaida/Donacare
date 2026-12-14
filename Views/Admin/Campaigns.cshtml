@@ -22,6 +22,7 @@
                 <td>Rp @c.TargetAmount.ToString("N0")</td>
                 <td><span class="badge bg-secondary">@c.CampaignStatus</span></td>
                 <td>
+                    <a asp-action="CampaignDetails" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary">Lihat Detail</a>
                     <form method="post" asp-action="ApproveCampaign" class="d-inline">
                         <input type="hidden" name="id" value="@c.Id" />
                         <button type="submit" name="status" value="Aktif" class="btn btn-sm btn-success">Setujui (Aktif)</button>

@@ -1,8 +1,54 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@using Microsoft.AspNetCore.Http
+@{
+    ViewData["Title"] = "Beranda";
+    var role = Context.Session.GetString("Role");
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="home-hero">
+    <div class="home-hero-content">
+        <span class="eyebrow">Platform donasi kampus</span>
+        <h1>Setiap kebaikan, sampai dengan lebih transparan.</h1>
+        <p class="lead">
+            Temukan kampanye yang membutuhkan dukungan dan pantau perjalanan donasi dari pengumpulan hingga penyaluran.
+        </p>
+            @if (role == "Mahasiswa")
+            {
+                <a asp-controller="Student" asp-action="Dashboard" class="btn btn-primary btn-lg">Jelajahi kampanye <span aria-hidden="true">→</span></a>
+            }
+            else if (string.IsNullOrEmpty(role))
+            {
+                <a asp-controller="Student" asp-action="Dashboard" class="btn btn-primary btn-lg">Lihat kampanye <span aria-hidden="true">→</span></a>
+                <a asp-controller="Oversight" asp-action="Transparency" class="btn btn-outline-primary btn-lg ms-2">Lihat transparansi</a>
+            }
+            else
+            {
+                <a asp-controller="Oversight" asp-action="Transparency" class="btn btn-primary btn-lg">Lihat transparansi dana</a>
+            }
+    </div>
+</section>
+
+<section class="home-features" aria-label="Keunggulan Donacare">
+    <div class="row g-3">
+        <div class="col-md-4">
+            <article class="feature-card">
+                <span class="feature-icon" aria-hidden="true">01</span>
+                <h3>Kampanye terverifikasi</h3>
+                <p>Dukung kebutuhan yang dipublikasikan oleh penyelenggara kampus.</p>
+            </article>
+        </div>
+        <div class="col-md-4">
+            <article class="feature-card">
+                <span class="feature-icon" aria-hidden="true">02</span>
+                <h3>Perjalanan dana tercatat</h3>
+                <p>Lihat ringkasan dana terkumpul dan dana yang telah disalurkan.</p>
+            </article>
+        </div>
+        <div class="col-md-4">
+            <article class="feature-card">
+                <span class="feature-icon" aria-hidden="true">03</span>
+                <h3>Pengawasan bersama</h3>
+                <p>Sampaikan pengaduan kampanye agar dapat ditinjau oleh Admin.</p>
+            </article>
+        </div>
+    </div>
+</section>

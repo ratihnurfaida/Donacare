@@ -21,7 +21,10 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Password</label>
-                        <input type="password" name="password" class="form-control" required />
+                        <div class="input-group">
+                            <input id="loginPassword" type="password" name="password" class="form-control" autocomplete="current-password" required />
+                            <button class="btn btn-outline-secondary" type="button" data-toggle-password="loginPassword" aria-controls="loginPassword" aria-pressed="false">Lihat</button>
+                        </div>
                     </div>
                     <button type="submit" class="btn btn-primary w-100">Login</button>
                 </form>

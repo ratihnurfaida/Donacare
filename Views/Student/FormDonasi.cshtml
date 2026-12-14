@@ -17,6 +17,15 @@
             <h2>Form Donasi</h2>
             <h5>@Model.Title</h5>
 
+            @if (!string.IsNullOrWhiteSpace(Model.BankAccountNumber))
+            {
+                <div class="alert alert-info mt-3">
+                    <strong>Rekening tujuan kampanye ini</strong><br />
+                    @Model.BankName · @Model.BankAccountNumber<br />
+                    a.n. @Model.BankAccountName
+                </div>
+            }
+
             <hr />
 
             <form asp-controller="Student"
@@ -29,13 +38,12 @@
 
                 <div class="mb-3">
                     <label class="form-label">Nominal Donasi (Rp)</label>
-                    <input type="number"
-                           name="Amount"
-                           class="form-control"
-                           min="1"
-                           step="1000"
-                           placeholder="Contoh: 50000"
-                           required />
+                    <div class="input-group">
+                        <span class="input-group-text">Rp</span>
+                        <input type="text" id="donationAmountDisplay" class="form-control" inputmode="numeric" autocomplete="off" placeholder="Contoh: 50.000" data-rupiah-display="donationAmount" required />
+                    </div>
+                    <input type="hidden" id="donationAmount" name="Amount" />
+                    <small class="text-muted">Masukkan nominal dalam rupiah. Pemisah ribuan akan ditambahkan otomatis.</small>
                 </div>
 
                 <div class="mb-3">

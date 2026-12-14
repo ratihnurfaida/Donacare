@@ -1,5 +1,6 @@
 ﻿@{
     ViewData["Title"] = "Ajukan Kampanye";
+    var mapsApiKey = Configuration["GoogleMaps:ApiKey"] ?? string.Empty;
 }
 
 <div class="container mt-4 mb-5">
@@ -28,6 +29,8 @@
              class="text-danger mb-3">
         </div>
 
+        <div id="campaignDetailsStep">
+
         <div class="mb-3">
             <label class="form-label">Judul Kampanye</label>
 
@@ -54,6 +57,14 @@
             <span class="text-danger">
                 @Html.ValidationMessage("description")
             </span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Lokasi Bencana (Opsional)</label>
+            <div class="google-place-host" data-google-place-host data-api-key="@mapsApiKey" data-target-id="disasterLocation" data-preview-id="disasterLocationPreview" data-placeholder="Ketik alamat atau nama lokasi bencana"></div>
+            <input id="disasterLocation" type="text" name="disasterLocation" class="form-control" maxlength="255" placeholder="Contoh: Kecamatan X, Kabupaten Y" />
+            <small class="text-muted" data-place-help>Saran alamat Google Maps akan muncul setelah API key dikonfigurasi.</small>
+            <div id="disasterLocationPreview" class="small text-success mt-1" aria-live="polite"></div>
         </div>
 
         <div class="mb-3">
@@ -116,9 +127,27 @@
             </div>
         </div>
 
-        <button type="submit" class="btn btn-primary">
-            Kirim Pengajuan
-        </button>
+        <button type="button" class="btn btn-primary" data-campaign-next>Lanjut ke rekening</button>
+
+        </div>
+
+        <div id="campaignBankStep" hidden>
+            <div class="alert alert-info">Rekening ini khusus untuk kampanye yang sedang dibuat. Donatur akan melihatnya pada detail kampanye.</div>
+            <div class="mb-3">
+                <label class="form-label">Nama Bank</label>
+                <input type="text" name="bankName" class="form-control" maxlength="100" placeholder="Contoh: BCA" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Nomor Rekening</label>
+                <input type="text" name="bankAccountNumber" class="form-control" maxlength="100" inputmode="numeric" placeholder="Masukkan nomor rekening kampanye ini" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Nama Pemilik Rekening</label>
+                <input type="text" name="bankAccountName" class="form-control" maxlength="100" placeholder="Sesuai buku rekening" required />
+            </div>
+            <button type="button" class="btn btn-outline-secondary" data-campaign-back>Kembali</button>
+            <button type="submit" class="btn btn-primary">Kirim Pengajuan</button>
+        </div>
 
         <a asp-controller="Organizer"
            asp-action="Index"
@@ -131,4 +160,20 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelector("[data-campaign-next]")?.addEventListener("click", function () {
+            const step = document.getElementById("campaignDetailsStep");
+            const requiredFields = step.querySelectorAll("[required]");
+            for (const field of requiredFields) {
+                if (!field.reportValidity()) return;
+            }
+            step.hidden = true;
+            document.getElementById("campaignBankStep").hidden = false;
+            document.querySelector("#campaignBankStep input")?.focus();
+        });
+        document.querySelector("[data-campaign-back]")?.addEventListener("click", function () {
+            document.getElementById("campaignBankStep").hidden = true;
+            document.getElementById("campaignDetailsStep").hidden = false;
+        });
+    </script>
 }

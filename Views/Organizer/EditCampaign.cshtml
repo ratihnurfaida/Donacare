@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Edit Kampanye";
+    var mapsApiKey = Configuration["GoogleMaps:ApiKey"] ?? string.Empty;
 }
 
 <div class="container mt-4 mb-5">
@@ -43,6 +44,23 @@
                       required>@Model.Description</textarea>
             @Html.ValidationMessage("description",
                 null, new { @class = "text-danger" })
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Lokasi Bencana (Opsional)</label>
+            <div class="google-place-host" data-google-place-host data-api-key="@mapsApiKey" data-target-id="disasterLocation" data-preview-id="disasterLocationPreview" data-placeholder="Ketik alamat atau nama lokasi bencana"></div>
+            <input id="disasterLocation" type="text" name="disasterLocation" class="form-control" maxlength="255" value="@Model.DisasterLocation" placeholder="Contoh: Kecamatan X, Kabupaten Y" />
+            <small class="text-muted" data-place-help>Saran alamat Google Maps akan muncul setelah API key dikonfigurasi.</small>
+            <div id="disasterLocationPreview" class="small text-success mt-1" aria-live="polite">@Model.DisasterLocation</div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">Rekening untuk Kampanye Ini</div>
+            <div class="card-body">
+                <div class="mb-3"><label class="form-label">Nama Bank</label><input type="text" name="bankName" class="form-control" maxlength="100" value="@Model.BankName" required /></div>
+                <div class="mb-3"><label class="form-label">Nomor Rekening</label><input type="text" name="bankAccountNumber" class="form-control" maxlength="100" inputmode="numeric" value="@Model.BankAccountNumber" required /></div>
+                <div class="mb-0"><label class="form-label">Nama Pemilik Rekening</label><input type="text" name="bankAccountName" class="form-control" maxlength="100" value="@Model.BankAccountName" required /></div>
+            </div>
         </div>
 
         <div class="mb-3">

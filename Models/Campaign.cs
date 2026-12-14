@@ -20,6 +20,22 @@ namespace Donacare.Models
         [Column("deskripsi")]
         public string Description { get; set; } = string.Empty;
 
+        [StringLength(255)]
+        [Column("lokasi_bencana")]
+        public string? DisasterLocation { get; set; }
+
+        [StringLength(100)]
+        [Column("bank_kampanye")]
+        public string? BankName { get; set; }
+
+        [StringLength(100)]
+        [Column("rekening_kampanye")]
+        public string? BankAccountNumber { get; set; }
+
+        [StringLength(100)]
+        [Column("pemilik_rekening_kampanye")]
+        public string? BankAccountName { get; set; }
+
         [Column("dokumen_pendukung")]
         public string? SupportingDocument { get; set; }
 

@@ -160,6 +160,23 @@ namespace Donacare.Controllers
             return View(campaigns);
         }
 
+        // Rincian kampanye untuk membantu Admin memeriksa kelayakan pengajuan.
+        public async Task<IActionResult> CampaignDetails(int id)
+        {
+            if (!IsAdmin())
+                return RedirectToAction("Login", "Account");
+
+            var campaign = await _context.Campaigns
+                .AsNoTracking()
+                .Include(c => c.Organization)
+                .FirstOrDefaultAsync(c => c.Id == id);
+
+            if (campaign == null)
+                return NotFound();
+
+            return View(campaign);
+        }
+
         // Persetujuan kampanye
         [HttpPost]
         public async Task<IActionResult> ApproveCampaign(

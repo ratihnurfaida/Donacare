@@ -33,6 +33,9 @@ namespace Donacare.Controllers
                    == "Penyelenggara";
         }
 
+        private string WebRootPath => _environment.WebRootPath
+            ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+
         // ==========================================
         // 1. DASHBOARD PENYELENGGARA
         // ==========================================
@@ -63,6 +66,35 @@ namespace Donacare.Controllers
                 );
 
             return View(organization);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateOrganizationProfile(
+            string? contactPhone,
+            string? address)
+        {
+            if (!IsOrganizer())
+                return RedirectToAction("Login", "Account");
+
+            int userId = HttpContext.Session.GetInt32("UserId") ?? 0;
+            var organization = await _context.Organizations
+                .FirstOrDefaultAsync(o => o.UserId == userId);
+            if (organization == null)
+                return RedirectToAction(nameof(RegisterOrganization));
+
+            if ((contactPhone?.Length ?? 0) > 30 || (address?.Length ?? 0) > 500)
+            {
+                TempData["Error"] = "Periksa kembali panjang data profil organisasi.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            organization.ContactPhone = string.IsNullOrWhiteSpace(contactPhone) ? null : contactPhone.Trim();
+            organization.Address = string.IsNullOrWhiteSpace(address) ? null : address.Trim();
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = "Informasi organisasi berhasil diperbarui.";
+            return RedirectToAction(nameof(Index));
         }
 
         // ==========================================
@@ -104,6 +136,8 @@ namespace Donacare.Controllers
             string organizationName,
             string organizationType,
             string description,
+            string? contactPhone,
+            string? address,
             IFormFile document)
         {
             if (!IsOrganizer())
@@ -152,6 +186,9 @@ namespace Donacare.Controllers
                     "Deskripsi organisasi wajib diisi."
                 );
             }
+
+            if ((contactPhone?.Length ?? 0) > 30 || (address?.Length ?? 0) > 500)
+                ModelState.AddModelError("", "Panjang informasi kontak atau alamat melebihi batas.");
 
             // --------------------------------------
             // Validasi dokumen
@@ -237,6 +274,8 @@ namespace Donacare.Controllers
                     OrganizationName = organizationName.Trim(),
                     OrganizationType = organizationType,
                     Description = description.Trim(),
+                    ContactPhone = string.IsNullOrWhiteSpace(contactPhone) ? null : contactPhone.Trim(),
+                    Address = string.IsNullOrWhiteSpace(address) ? null : address.Trim(),
                     DocumentPath = "/uploads/organizations/" + fileName,
                     VerificationStatus = "Menunggu",
                     CreatedAt = DateTime.Now
@@ -318,6 +357,10 @@ namespace Donacare.Controllers
         public async Task<IActionResult> CreateCampaign(
             string title,
             string description,
+            string? disasterLocation,
+            string bankName,
+            string bankAccountNumber,
+            string bankAccountName,
             decimal targetAmount,
             DateTime startDate,
             DateTime endDate,
@@ -360,6 +403,16 @@ namespace Donacare.Controllers
                     "Deskripsi kampanye wajib diisi."
                 );
             }
+
+            if ((disasterLocation?.Length ?? 0) > 255)
+                ModelState.AddModelError("disasterLocation", "Lokasi maksimal 255 karakter.");
+
+            if (string.IsNullOrWhiteSpace(bankName) || bankName.Length > 100)
+                ModelState.AddModelError("bankName", "Nama bank wajib diisi (maksimal 100 karakter).");
+            if (string.IsNullOrWhiteSpace(bankAccountNumber) || bankAccountNumber.Length > 100)
+                ModelState.AddModelError("bankAccountNumber", "Nomor rekening wajib diisi (maksimal 100 karakter).");
+            if (string.IsNullOrWhiteSpace(bankAccountName) || bankAccountName.Length > 100)
+                ModelState.AddModelError("bankAccountName", "Nama pemilik rekening wajib diisi (maksimal 100 karakter).");
 
             // Validasi target dana
             if (targetAmount <= 0)
@@ -414,6 +467,10 @@ namespace Donacare.Controllers
                 OrganizationId = organization.Id,
                 Title = title.Trim(),
                 Description = description.Trim(),
+                DisasterLocation = string.IsNullOrWhiteSpace(disasterLocation) ? null : disasterLocation.Trim(),
+                BankName = bankName.Trim(),
+                BankAccountNumber = bankAccountNumber.Trim(),
+                BankAccountName = bankAccountName.Trim(),
                 SupportingDocument = "/uploads/campaigns/" + fileName,
                 TargetAmount = targetAmount,
                 StartDate = startDate,
@@ -462,7 +519,115 @@ namespace Donacare.Controllers
                 .OrderByDescending(c => c.CreatedAt)
                 .ToListAsync();
 
+            var campaignIds = campaigns.Select(c => c.Id).ToList();
+            ViewBag.VerifiedDonationTotals = await _context.Donations
+                .Where(d => campaignIds.Contains(d.CampaignId) && d.DonationStatus == "Terverifikasi")
+                .GroupBy(d => d.CampaignId)
+                .Select(group => new { CampaignId = group.Key, Total = group.Sum(d => d.Amount) })
+                .ToDictionaryAsync(x => x.CampaignId, x => x.Total);
+
             return View(campaigns);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> CampaignDonors(int campaignId)
+        {
+            if (!IsOrganizer())
+                return RedirectToAction("Login", "Account");
+
+            int userId = HttpContext.Session.GetInt32("UserId") ?? 0;
+            var organization = await _context.Organizations
+                .AsNoTracking()
+                .FirstOrDefaultAsync(o => o.UserId == userId);
+
+            if (organization == null)
+                return RedirectToAction(nameof(Index));
+
+            var campaign = await _context.Campaigns
+                .AsNoTracking()
+                .FirstOrDefaultAsync(c => c.Id == campaignId && c.OrganizationId == organization.Id);
+
+            if (campaign == null)
+                return NotFound();
+
+            ViewBag.CampaignTitle = campaign.Title;
+            var donations = await _context.Donations
+                .AsNoTracking()
+                .Where(d => d.CampaignId == campaignId)
+                .Include(d => d.User)
+                .OrderByDescending(d => d.DonationDate)
+                .Select(d => new OrganizerDonationViewModel
+                {
+                    DonationId = d.Id,
+                    DonorName = d.User == null ? "Pengguna" : d.User.Nama,
+                    CampaignTitle = campaign.Title,
+                    Amount = d.Amount,
+                    DonationDate = d.DonationDate,
+                    DonationStatus = d.DonationStatus,
+                    PaymentVerificationStatus = _context.PaymentVerifications
+                        .Where(v => v.DonationId == d.Id)
+                        .Select(v => v.VerificationStatus)
+                        .FirstOrDefault()
+                })
+                .ToListAsync();
+
+            return View(donations);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditCampaignBankAccount(int id)
+        {
+            if (!IsOrganizer())
+                return RedirectToAction("Login", "Account");
+
+            int userId = HttpContext.Session.GetInt32("UserId") ?? 0;
+            var organization = await _context.Organizations.AsNoTracking()
+                .FirstOrDefaultAsync(o => o.UserId == userId);
+            if (organization == null)
+                return RedirectToAction(nameof(Index));
+
+            var campaign = await _context.Campaigns
+                .FirstOrDefaultAsync(c => c.Id == id && c.OrganizationId == organization.Id);
+            if (campaign == null)
+                return NotFound();
+
+            return View(campaign);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateCampaignBankAccount(
+            int id, string bankName, string bankAccountNumber, string bankAccountName)
+        {
+            if (!IsOrganizer())
+                return RedirectToAction("Login", "Account");
+
+            int userId = HttpContext.Session.GetInt32("UserId") ?? 0;
+            var organization = await _context.Organizations.AsNoTracking()
+                .FirstOrDefaultAsync(o => o.UserId == userId);
+            if (organization == null)
+                return RedirectToAction(nameof(Index));
+
+            var campaign = await _context.Campaigns
+                .FirstOrDefaultAsync(c => c.Id == id && c.OrganizationId == organization.Id);
+            if (campaign == null)
+                return NotFound();
+
+            if (string.IsNullOrWhiteSpace(bankName) || bankName.Length > 100
+                || string.IsNullOrWhiteSpace(bankAccountNumber) || bankAccountNumber.Length > 100
+                || string.IsNullOrWhiteSpace(bankAccountName) || bankAccountName.Length > 100)
+            {
+                TempData["Error"] = "Lengkapi nama bank, nomor rekening, dan nama pemilik (maksimal 100 karakter per kolom).";
+                return RedirectToAction(nameof(EditCampaignBankAccount), new { id });
+            }
+
+            campaign.BankName = bankName.Trim();
+            campaign.BankAccountNumber = bankAccountNumber.Trim();
+            campaign.BankAccountName = bankAccountName.Trim();
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = "Rekening untuk kampanye berhasil diperbarui.";
+            return RedirectToAction(nameof(MyCampaigns));
         }
 
 
@@ -496,16 +661,6 @@ namespace Donacare.Controllers
                 return RedirectToAction("MyCampaigns");
             }
 
-            // Kampanye Aktif tidak boleh diedit
-            if (campaign.CampaignStatus != "Menunggu" &&
-                campaign.CampaignStatus != "Ditolak")
-            {
-                TempData["Error"] =
-                    "Kampanye dengan status tersebut tidak dapat diedit.";
-
-                return RedirectToAction("MyCampaigns");
-            }
-
             return View(campaign);
         }
 
@@ -520,6 +675,10 @@ namespace Donacare.Controllers
             int id,
             string title,
             string description,
+            string? disasterLocation,
+            string bankName,
+            string bankAccountNumber,
+            string bankAccountName,
             decimal targetAmount,
             DateTime startDate,
             DateTime endDate,
@@ -548,22 +707,22 @@ namespace Donacare.Controllers
                 return RedirectToAction("MyCampaigns");
             }
 
-            // Memeriksa status kampanye
-            if (campaign.CampaignStatus != "Menunggu" &&
-                campaign.CampaignStatus != "Ditolak")
-            {
-                TempData["Error"] =
-                    "Kampanye dengan status tersebut tidak dapat diedit.";
-
-                return RedirectToAction("MyCampaigns");
-            }
-
             // Validasi data
             if (string.IsNullOrWhiteSpace(title))
                 ModelState.AddModelError("title", "Judul kampanye wajib diisi.");
 
             if (string.IsNullOrWhiteSpace(description))
                 ModelState.AddModelError("description", "Deskripsi kampanye wajib diisi.");
+
+            if ((disasterLocation?.Length ?? 0) > 255)
+                ModelState.AddModelError("disasterLocation", "Lokasi maksimal 255 karakter.");
+
+            if (string.IsNullOrWhiteSpace(bankName) || bankName.Length > 100)
+                ModelState.AddModelError("bankName", "Nama bank wajib diisi (maksimal 100 karakter).");
+            if (string.IsNullOrWhiteSpace(bankAccountNumber) || bankAccountNumber.Length > 100)
+                ModelState.AddModelError("bankAccountNumber", "Nomor rekening wajib diisi (maksimal 100 karakter).");
+            if (string.IsNullOrWhiteSpace(bankAccountName) || bankAccountName.Length > 100)
+                ModelState.AddModelError("bankAccountName", "Nama pemilik rekening wajib diisi (maksimal 100 karakter).");
 
             if (targetAmount <= 0)
                 ModelState.AddModelError("targetAmount", "Target dana harus lebih dari 0.");
@@ -635,6 +794,10 @@ namespace Donacare.Controllers
                 // Memperbarui data kampanye
                 campaign.Title = title.Trim();
                 campaign.Description = description.Trim();
+                campaign.DisasterLocation = string.IsNullOrWhiteSpace(disasterLocation) ? null : disasterLocation.Trim();
+                campaign.BankName = bankName.Trim();
+                campaign.BankAccountNumber = bankAccountNumber.Trim();
+                campaign.BankAccountName = bankAccountName.Trim();
                 campaign.TargetAmount = targetAmount;
                 campaign.StartDate = startDate;
                 campaign.EndDate = endDate;

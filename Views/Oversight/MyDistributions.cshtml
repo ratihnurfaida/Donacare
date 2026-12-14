@@ -1,0 +1,98 @@
+@model IEnumerable<Donacare.Models.Distribution>
+@{
+    ViewData["Title"] = "Penyaluran Dana";
+    var campaigns = ViewBag.Campaigns as List<Campaign> ?? new List<Campaign>();
+    var recipients = ViewBag.Recipients as List<PenerimaDonasi> ?? new List<PenerimaDonasi>();
+}
+
+<h2>Pengajuan Penyaluran Dana</h2>
+<p class="text-muted">Pengajuan hanya dapat memakai dana donasi yang sudah terverifikasi.</p>
+@if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
+@if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+
+@if (campaigns.Count > 0)
+{
+    <div class="card mb-4">
+        <div class="card-header">Ajukan Penyaluran</div>
+        <div class="card-body">
+            <form asp-action="RequestDistribution" method="post">
+                @Html.AntiForgeryToken()
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="campaignId" class="form-label">Kampanye</label>
+                        <select id="campaignId" name="campaignId" class="form-select" required>
+                            <option value="">Pilih kampanye</option>
+                            @foreach (var campaign in campaigns) { <option value="@campaign.Id">@campaign.Title</option> }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="recipientId" class="form-label">Penerima (opsional)</label>
+                        <select id="recipientId" name="recipientId" class="form-select">
+                            <option value="">Pilih penerima</option>
+                            @foreach (var recipient in recipients) { <option value="@recipient.Id">@recipient.RecipientName — @recipient.Campaign?.Title</option> }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="amount" class="form-label">Jumlah (Rp)</label>
+                        <input id="amount" name="amount" type="number" min="0.01" step="0.01" class="form-control" required />
+                    </div>
+                    <div class="col-12">
+                        <label for="purpose" class="form-label">Tujuan penyaluran</label>
+                        <textarea id="purpose" name="purpose" maxlength="1000" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <div class="col-12"><button type="submit" class="btn btn-primary">Kirim Pengajuan</button></div>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">Belum ada kampanye aktif milik organisasi untuk diajukan penyalurannya.</div>
+}
+
+<h3>Riwayat Penyaluran</h3>
+@if (Model.Any())
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead><tr><th>Kampanye</th><th>Penerima</th><th>Jumlah</th><th>Tujuan</th><th>Persetujuan</th><th>Bukti</th><th>Aksi</th></tr></thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Campaign?.Title</td>
+                    <td>@(item.Recipient?.RecipientName ?? "-")</td>
+                    <td>Rp @item.Amount.ToString("N0")</td>
+                    <td>@item.Purpose</td>
+                    <td>@item.ApprovalStatus</td>
+                    <td>
+                        @if (!string.IsNullOrWhiteSpace(item.ProofPath))
+                        {
+                            <a href="@item.ProofPath" target="_blank" rel="noopener noreferrer">Lihat bukti</a>
+                            <div class="small">@item.ProofVerificationStatus</div>
+                            @if (!string.IsNullOrWhiteSpace(item.ProofVerificationNotes)) { <div class="small text-muted">@item.ProofVerificationNotes</div> }
+                        }
+                        else { <span class="text-muted">Belum diunggah</span> }
+                    </td>
+                    <td>
+                        @if (item.ApprovalStatus == "Disetujui" && item.ProofVerificationStatus != "Disetujui")
+                        {
+                            <form asp-action="UploadDistributionProof" method="post" enctype="multipart/form-data">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <input type="file" name="proof" accept=".pdf,.jpg,.jpeg,.png" class="form-control form-control-sm mb-2" required />
+                                <button type="submit" class="btn btn-outline-primary btn-sm">@(item.ProofPath == null ? "Unggah Bukti" : "Unggah Ulang")</button>
+                            </form>
+                        }
+                        else if (item.ApprovalStatus == "Menunggu") { <span class="text-muted">Menunggu persetujuan</span> }
+                        else if (item.ApprovalStatus == "Ditolak") { <span class="text-danger">Pengajuan ditolak</span> }
+                        else { <span class="text-success">Selesai diverifikasi</span> }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+else { <div class="alert alert-secondary">Belum ada pengajuan penyaluran.</div> }

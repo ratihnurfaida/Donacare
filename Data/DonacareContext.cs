@@ -23,6 +23,9 @@ namespace Donacare.Data
         public DbSet<PenerimaDonasi> Recipients { get; set; }
         public DbSet<Donation> Donations { get; set; }
         public DbSet<PaymentVerification> PaymentVerifications { get; set; }
+        public DbSet<Distribution> Distributions { get; set; }
+        public DbSet<DistributionApproval> DistributionApprovals { get; set; }
+        public DbSet<CampaignComplaint> CampaignComplaints { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -177,6 +180,70 @@ namespace Donacare.Data
                 entity.HasOne(v => v.Verifier)
                     .WithMany()
                     .HasForeignKey(v => v.VerifiedBy)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<Distribution>(entity =>
+            {
+                entity.ToTable("penyaluran");
+                entity.HasKey(d => d.Id);
+                entity.Property(d => d.Amount).HasColumnType("decimal(15,2)");
+
+                entity.HasOne(d => d.Campaign)
+                    .WithMany()
+                    .HasForeignKey(d => d.CampaignId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(d => d.Recipient)
+                    .WithMany()
+                    .HasForeignKey(d => d.RecipientId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(d => d.Requester)
+                    .WithMany()
+                    .HasForeignKey(d => d.RequestedBy)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(d => d.ProofVerifier)
+                    .WithMany()
+                    .HasForeignKey(d => d.ProofVerifiedBy)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<DistributionApproval>(entity =>
+            {
+                entity.ToTable("persetujuan_penyaluran");
+                entity.HasKey(a => a.Id);
+
+                entity.HasOne(a => a.Distribution)
+                    .WithMany(d => d.Approvals)
+                    .HasForeignKey(a => a.DistributionId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(a => a.Admin)
+                    .WithMany()
+                    .HasForeignKey(a => a.AdminId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<CampaignComplaint>(entity =>
+            {
+                entity.ToTable("pengaduan_kampanye");
+                entity.HasKey(c => c.Id);
+
+                entity.HasOne(c => c.Campaign)
+                    .WithMany()
+                    .HasForeignKey(c => c.CampaignId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(c => c.Reporter)
+                    .WithMany()
+                    .HasForeignKey(c => c.ReporterId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(c => c.Handler)
+                    .WithMany()
+                    .HasForeignKey(c => c.HandledBy)
                     .OnDelete(DeleteBehavior.Restrict);
             });
         }

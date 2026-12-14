@@ -1,0 +1,65 @@
+@model IEnumerable<Donacare.Models.Distribution>
+@{
+    ViewData["Title"] = "Persetujuan Penyaluran";
+}
+
+<h2>Persetujuan dan Verifikasi Penyaluran</h2>
+@if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
+@if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+@if (Model.Any())
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead><tr><th>Kampanye / Pengaju</th><th>Penerima</th><th>Jumlah / Tujuan</th><th>Persetujuan</th><th>Bukti / Verifikasi</th><th>Proses</th></tr></thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Campaign?.Title<br /><small>@item.Requester?.Nama · @item.RequestedAt.ToString("dd/MM/yyyy")</small></td>
+                    <td>@(item.Recipient?.RecipientName ?? "-")</td>
+                    <td>Rp @item.Amount.ToString("N0")<br />@item.Purpose</td>
+                    <td>
+                        @item.ApprovalStatus
+                        @foreach (var approval in item.Approvals.OrderByDescending(a => a.ProcessedAt))
+                        {
+                            <div class="small text-muted">@approval.Status oleh @approval.Admin?.Nama · @approval.ProcessedAt.ToString("dd/MM/yyyy")</div>
+                            @if (!string.IsNullOrWhiteSpace(approval.Notes)) { <div class="small text-muted">@approval.Notes</div> }
+                        }
+                        @if (item.ApprovalStatus == "Menunggu")
+                        {
+                            <form asp-action="DecideDistribution" method="post" class="mt-2">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <input type="text" name="notes" maxlength="1000" class="form-control form-control-sm mb-2" placeholder="Catatan (opsional)" />
+                                <button name="status" value="Disetujui" class="btn btn-success btn-sm">Setujui</button>
+                                <button name="status" value="Ditolak" class="btn btn-danger btn-sm">Tolak</button>
+                            </form>
+                        }
+                    </td>
+                    <td>
+                        @if (!string.IsNullOrWhiteSpace(item.ProofPath))
+                        {
+                            <a href="@item.ProofPath" target="_blank" rel="noopener noreferrer">Lihat bukti</a>
+                            <div>@item.ProofVerificationStatus</div>
+                            @if (!string.IsNullOrWhiteSpace(item.ProofVerificationNotes)) { <small class="text-muted">@item.ProofVerificationNotes</small> }
+                        }
+                        else { <span class="text-muted">Belum ada bukti</span> }
+                        @if (item.ApprovalStatus == "Disetujui" && item.ProofVerificationStatus == "Menunggu")
+                        {
+                            <form asp-action="VerifyDistributionProof" method="post" class="mt-2">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <input type="text" name="notes" maxlength="1000" class="form-control form-control-sm mb-2" placeholder="Catatan (opsional)" />
+                                <button name="status" value="Disetujui" class="btn btn-success btn-sm">Verifikasi</button>
+                                <button name="status" value="Ditolak" class="btn btn-outline-danger btn-sm">Tolak Bukti</button>
+                            </form>
+                        }
+                    </td>
+                    <td>@item.RequestedAt.ToString("dd MMM yyyy HH:mm")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+else { <div class="alert alert-info">Belum ada pengajuan penyaluran.</div> }

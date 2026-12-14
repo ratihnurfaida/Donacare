@@ -61,6 +61,7 @@ namespace Donacare.Controllers
                 return RedirectToAction("Login", "Account");
 
             var campaign = await _context.Campaigns
+                .Include(c => c.Organization)
                 .FirstOrDefaultAsync(c =>
                     c.Id == id &&
                     c.CampaignStatus == "Aktif");
@@ -79,6 +80,7 @@ namespace Donacare.Controllers
                 return RedirectToAction("Login", "Account");
 
             var campaign = await _context.Campaigns
+                .Include(c => c.Organization)
                 .FirstOrDefaultAsync(c =>
                     c.Id == id &&
                     c.CampaignStatus == "Aktif");

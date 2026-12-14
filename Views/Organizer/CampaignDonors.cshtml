@@ -1,0 +1,84 @@
+@model IEnumerable<Donacare.Models.OrganizerDonationViewModel>
+@{
+    ViewData["Title"] = "Donatur Kampanye";
+    var donations = Model.ToList();
+    var verifiedTotal = donations
+        .Where(d => d.DonationStatus == "Terverifikasi")
+        .Sum(d => d.Amount);
+}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+    <div class="page-heading">
+        <span class="eyebrow">Panel organisasi</span>
+        <h2>Donatur Kampanye</h2>
+        <p class="text-muted mb-0">Daftar transaksi donasi untuk kampanye <strong>@ViewBag.CampaignTitle</strong>.</p>
+    </div>
+    <a asp-action="MyCampaigns" class="btn btn-outline-primary">Kembali ke Kampanye Saya</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card metric-card">
+            <div class="card-body">
+                <div class="metric-label">Total transaksi donasi</div>
+                <p class="metric-value">@donations.Count</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card metric-card">
+            <div class="card-body">
+                <div class="metric-label">Dana terverifikasi</div>
+                <p class="metric-value">Rp @verifiedTotal.ToString("N0")</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (donations.Count == 0)
+{
+    <div class="alert alert-info">Belum ada transaksi donasi untuk kampanye ini.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Donatur</th>
+                    <th class="text-end">Jumlah</th>
+                    <th>Tanggal</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var donation in donations)
+                {
+                    <tr>
+                        <td class="fw-semibold">@donation.DonorName</td>
+                        <td class="text-end">Rp @donation.Amount.ToString("N0")</td>
+                        <td>@donation.DonationDate.ToString("dd MMM yyyy, HH:mm")</td>
+                        <td>
+                            @if (donation.DonationStatus == "Terverifikasi")
+                            {
+                                <span class="badge bg-success">Terverifikasi</span>
+                            }
+                            else if (donation.DonationStatus == "Ditolak")
+                            {
+                                <span class="badge bg-danger">Ditolak</span>
+                            }
+                            else if (string.IsNullOrWhiteSpace(donation.PaymentVerificationStatus))
+                            {
+                                <span class="badge bg-secondary">Belum unggah bukti</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">Menunggu verifikasi</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

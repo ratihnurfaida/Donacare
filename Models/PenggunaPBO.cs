@@ -11,7 +11,7 @@ namespace Donacare.Models.PBO
         [Column("id_pengguna")]
         public int Id { get; set; }
 
-        [Column("nama_lengkap")]
+        [Column("nama_lengkap")] 
         public string Nama { get; set; } = string.Empty;
 
         [Column("email")]
