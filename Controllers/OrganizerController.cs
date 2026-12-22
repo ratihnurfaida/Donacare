@@ -130,6 +130,7 @@ namespace Donacare.Controllers
         // 3. MENYIMPAN PENDAFTARAN ORGANISASI
         // ==========================================
 
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> RegisterOrganization(
@@ -178,6 +179,26 @@ namespace Donacare.Controllers
                     "Jenis organisasi wajib dipilih."
                 );
             }
+            else
+            {
+                string[] allowedOrganizationTypes =
+                {
+            "UKM",
+            "Organisasi Mahasiswa",
+            "Komunitas",
+            "Lembaga Sosial",
+            "Yayasan",
+            "Lainnya"
+        };
+
+                if (!allowedOrganizationTypes.Contains(organizationType))
+                {
+                    ModelState.AddModelError(
+                        "organizationType",
+                        "Jenis organisasi tidak valid."
+                    );
+                }
+            }
 
             if (string.IsNullOrWhiteSpace(description))
             {
@@ -187,20 +208,26 @@ namespace Donacare.Controllers
                 );
             }
 
-            if ((contactPhone?.Length ?? 0) > 30 || (address?.Length ?? 0) > 500)
-                ModelState.AddModelError("", "Panjang informasi kontak atau alamat melebihi batas.");
+            if ((contactPhone?.Length ?? 0) > 30 ||
+                (address?.Length ?? 0) > 500)
+            {
+                ModelState.AddModelError(
+                    "",
+                    "Panjang informasi kontak atau alamat melebihi batas."
+                );
+            }
 
             // --------------------------------------
-            // Validasi dokumen
+            // Validasi satu dokumen pendukung
             // --------------------------------------
 
             string[] allowedExtensions =
             {
-                ".pdf",
-                ".jpg",
-                ".jpeg",
-                ".png"
-            };
+        ".pdf",
+        ".jpg",
+        ".jpeg",
+        ".png"
+    };
 
             string extension = document == null
                 ? string.Empty
@@ -239,7 +266,7 @@ namespace Donacare.Controllers
             // --------------------------------------
 
             string uploadFolder = Path.Combine(
-                _environment.WebRootPath,
+                WebRootPath,
                 "uploads",
                 "organizations"
             );
@@ -247,8 +274,7 @@ namespace Donacare.Controllers
             Directory.CreateDirectory(uploadFolder);
 
             // Membuat nama file unik
-            string fileName = Guid.NewGuid().ToString("N")
-                + extension;
+            string fileName = Guid.NewGuid().ToString("N") + extension;
 
             string filePath = Path.Combine(
                 uploadFolder,
@@ -265,7 +291,7 @@ namespace Donacare.Controllers
                 }
 
                 // --------------------------------------
-                // Menyimpan data ke database
+                // Menyimpan data organisasi ke database
                 // --------------------------------------
 
                 var organization = new Organization
@@ -274,8 +300,12 @@ namespace Donacare.Controllers
                     OrganizationName = organizationName.Trim(),
                     OrganizationType = organizationType,
                     Description = description.Trim(),
-                    ContactPhone = string.IsNullOrWhiteSpace(contactPhone) ? null : contactPhone.Trim(),
-                    Address = string.IsNullOrWhiteSpace(address) ? null : address.Trim(),
+                    ContactPhone = string.IsNullOrWhiteSpace(contactPhone)
+                        ? null
+                        : contactPhone.Trim(),
+                    Address = string.IsNullOrWhiteSpace(address)
+                        ? null
+                        : address.Trim(),
                     DocumentPath = "/uploads/organizations/" + fileName,
                     VerificationStatus = "Menunggu",
                     CreatedAt = DateTime.Now

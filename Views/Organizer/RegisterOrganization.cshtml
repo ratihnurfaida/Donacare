@@ -1,4 +1,5 @@
-﻿@{
+﻿
+@{
     ViewData["Title"] = "Pendaftaran Organisasi";
 }
 
@@ -45,6 +46,7 @@
                     </label>
 
                     <select name="organizationType"
+                            id="organizationType"
                             class="form-select"
                             required>
 
@@ -60,6 +62,7 @@
                         <option value="Lembaga Sosial">
                             Lembaga Sosial
                         </option>
+                        <option value="Yayasan">Yayasan</option>
                         <option value="Lainnya">Lainnya</option>
 
                     </select>
@@ -78,25 +81,55 @@
                               required></textarea>
                 </div>
 
+                <!-- Nomor Kontak -->
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label class="form-label">Nomor Kontak / WhatsApp</label>
-                        <input type="tel" name="contactPhone" class="form-control" maxlength="30" placeholder="Contoh: 08xxxxxxxxxx" />
+                        <label class="form-label">
+                            Nomor Kontak / WhatsApp
+                        </label>
+
+                        <input type="tel"
+                               name="contactPhone"
+                               class="form-control"
+                               maxlength="30"
+                               placeholder="Contoh: 08xxxxxxxxxx" />
                     </div>
                 </div>
+
+                <!-- Alamat Organisasi -->
                 <div class="mb-3">
-                    <label class="form-label">Alamat Organisasi</label>
-                    <textarea name="address" class="form-control" rows="2" maxlength="500" placeholder="Alamat atau lokasi sekretariat organisasi"></textarea>
+                    <label class="form-label">
+                        Alamat Organisasi
+                    </label>
+
+                    <textarea name="address"
+                              class="form-control"
+                              rows="2"
+                              maxlength="500"
+                              placeholder="Alamat atau lokasi sekretariat organisasi"></textarea>
                 </div>
 
                 <!-- Dokumen Pendukung -->
                 <div class="mb-4">
+
                     <label class="form-label">
-                        Dokumen Pendukung
+                        Dokumen Pendukung Organisasi
                     </label>
+
+                    <!-- Petunjuk Dokumen -->
+                    <div id="documentGuidance"
+                         class="alert alert-info">
+
+                        <span id="documentInstruction">
+                            Silakan pilih jenis organisasi terlebih dahulu
+                            untuk melihat dokumen yang perlu diunggah.
+                        </span>
+
+                    </div>
 
                     <input type="file"
                            name="document"
+                           id="document"
                            class="form-control"
                            accept=".pdf,.jpg,.jpeg,.png"
                            required />
@@ -104,7 +137,9 @@
                     <small class="text-muted">
                         Format PDF, JPG, JPEG, atau PNG.
                         Ukuran maksimal 5 MB.
+                        Unggah satu dokumen pendukung yang paling relevan.
                     </small>
+
                 </div>
 
                 <!-- Tombol -->
@@ -129,3 +164,45 @@
     </div>
 
 </div>
+
+<!-- JavaScript Petunjuk Dokumen -->
+<script>
+    const organizationType = document.getElementById("organizationType");
+    const documentInstruction = document.getElementById("documentInstruction");
+    const documentGuidance = document.getElementById("documentGuidance");
+
+    const documentGuidanceList = {
+        "UKM": "Silakan unggah SK kepengurusan atau surat pengakuan organisasi dari pihak kampus.",
+
+        "Organisasi Mahasiswa": "Silakan unggah SK kepengurusan atau surat pengesahan organisasi dari pihak kampus.",
+
+        "Komunitas": "Silakan unggah surat keterangan keberadaan komunitas atau dokumen pendukung dari pihak terkait.",
+
+        "Lembaga Sosial": "Silakan unggah dokumen resmi yang menunjukkan keberadaan lembaga sosial.",
+
+        "Yayasan": "Silakan unggah salah satu dokumen resmi yang dapat membuktikan keberadaan yayasan, seperti Akta Pendirian Yayasan atau SK Pengesahan Badan Hukum.",
+
+        "Lainnya": "Silakan unggah dokumen resmi yang dapat menunjukkan keberadaan organisasi."
+    };
+
+    organizationType.addEventListener("change", function () {
+
+        const selectedType = this.value;
+
+        if (selectedType === "") {
+            documentInstruction.textContent =
+                "Silakan pilih jenis organisasi terlebih dahulu untuk melihat dokumen yang perlu diunggah.";
+
+            documentGuidance.classList.remove("alert-success");
+            documentGuidance.classList.add("alert-info");
+
+            return;
+        }
+
+        documentInstruction.textContent =
+            documentGuidanceList[selectedType];
+
+        documentGuidance.classList.remove("alert-info");
+        documentGuidance.classList.add("alert-success");
+    });
+</script>
