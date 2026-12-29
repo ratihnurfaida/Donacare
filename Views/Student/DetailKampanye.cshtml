@@ -43,6 +43,12 @@
                 @Model.EndDate.ToString("dd MMMM yyyy")
             </p>
 
+            @if (Model.HandoverDate.HasValue)
+            {
+                <h5>Rencana Penyerahan Donasi</h5>
+                <p>@Model.HandoverDate.Value.ToString("dd MMMM yyyy")</p>
+            }
+
             @if (!string.IsNullOrWhiteSpace(Model.DisasterLocation))
             {
                 <h5>Lokasi bencana</h5>
@@ -66,6 +72,7 @@
                     <strong>Rekening untuk kampanye ini</strong><br />
                     @Model.BankName · @Model.BankAccountNumber<br />
                     a.n. @Model.BankAccountName
+                    <div class="small mt-2">Transfer dilakukan sendiri melalui bank, lalu bukti diunggah untuk diverifikasi Admin.</div>
                 </div>
             }
 

@@ -4,6 +4,7 @@
 }
 
 <h2>Persetujuan dan Verifikasi Penyaluran</h2>
+<div class="alert alert-info">Persetujuan hanya mencatat keputusan dan tidak mentransfer uang. Penyerahan dilakukan di luar aplikasi, lalu buktinya diverifikasi di sini.</div>
 @if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
 @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
 @if (Model.Any())
@@ -17,7 +18,7 @@
                 <tr>
                     <td>@item.Campaign?.Title<br /><small>@item.Requester?.Nama · @item.RequestedAt.ToString("dd/MM/yyyy")</small></td>
                     <td>@(item.Recipient?.RecipientName ?? "-")</td>
-                    <td>Rp @item.Amount.ToString("N0")<br />@item.Purpose</td>
+                    <td>Rp @item.Amount.ToString("N0")<br />@item.Purpose<div class="small text-muted">Jadwal penyerahan: @(item.Campaign?.HandoverDate?.ToString("dd/MM/yyyy") ?? "-")</div></td>
                     <td>
                         @item.ApprovalStatus
                         @foreach (var approval in item.Approvals.OrderByDescending(a => a.ProcessedAt))

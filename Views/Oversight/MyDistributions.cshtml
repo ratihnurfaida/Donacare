@@ -7,6 +7,10 @@
 
 <h2>Pengajuan Penyaluran Dana</h2>
 <p class="text-muted">Pengajuan hanya dapat memakai dana donasi yang sudah terverifikasi.</p>
+<div class="alert alert-info">
+    Donacare tidak mentransfer uang. Persetujuan Admin bersifat administratif: setelah disetujui, serahkan dana kepada penerima di luar aplikasi,
+    lalu unggah bukti penyerahan di kolom Aksi.
+</div>
 @if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
 @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
 
@@ -56,7 +60,7 @@ else
 {
     <div class="table-responsive">
         <table class="table table-striped align-middle">
-            <thead><tr><th>Kampanye</th><th>Penerima</th><th>Jumlah</th><th>Tujuan</th><th>Persetujuan</th><th>Bukti</th><th>Aksi</th></tr></thead>
+            <thead><tr><th>Kampanye</th><th>Penerima</th><th>Jumlah</th><th>Jadwal Penyerahan</th><th>Tujuan</th><th>Persetujuan</th><th>Bukti</th><th>Aksi</th></tr></thead>
             <tbody>
             @foreach (var item in Model)
             {
@@ -64,6 +68,7 @@ else
                     <td>@item.Campaign?.Title</td>
                     <td>@(item.Recipient?.RecipientName ?? "-")</td>
                     <td>Rp @item.Amount.ToString("N0")</td>
+                    <td>@(item.Campaign?.HandoverDate?.ToString("dd/MM/yyyy") ?? "-")</td>
                     <td>@item.Purpose</td>
                     <td>@item.ApprovalStatus</td>
                     <td>

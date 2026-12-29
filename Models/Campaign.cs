@@ -39,6 +39,27 @@ namespace Donacare.Models
         [Column("dokumen_pendukung")]
         public string? SupportingDocument { get; set; }
 
+        // Penanggung jawab (PJ) disimpan per kampanye, bukan diambil dari akun organisasi.
+        // Nullable agar kampanye lama tetap dapat dibaca.
+        [StringLength(100)]
+        [Column("pj_nama")]
+        public string? PicName { get; set; }
+
+        [StringLength(100)]
+        [Column("pj_jabatan")]
+        public string? PicPosition { get; set; }
+
+        [StringLength(30)]
+        [Column("pj_telepon")]
+        public string? PicPhone { get; set; }
+
+        [StringLength(100)]
+        [Column("pj_email")]
+        public string? PicEmail { get; set; }
+
+        [Column("tanggal_penyerahan", TypeName = "date")]
+        public DateTime? HandoverDate { get; set; }
+
         [Column("target_dana")]
         public decimal TargetAmount { get; set; }
 
