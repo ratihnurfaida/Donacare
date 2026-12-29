@@ -3,12 +3,15 @@
     ViewData["Title"] = "Verifikasi Organisasi";
 }
 <h3 class="mb-3">Verifikasi Organisasi</h3>
+<div class="table-responsive">
 <table class="table table-bordered align-middle">
     <thead>
         <tr>
             <th>Nama Organisasi</th>
             <th>Jenis</th>
             <th>Penanggung Jawab</th>
+            <th>Nomor Telepon</th>
+            <th>Email</th>
             <th>Status</th>
             <th>Aksi</th>
         </tr>
@@ -20,6 +23,8 @@
                 <td>@org.OrganizationName</td>
                 <td>@org.OrganizationType</td>
                 <td>@org.User?.Nama</td>
+                <td class="text-nowrap">@(string.IsNullOrWhiteSpace(org.ContactPhone) ? "-" : org.ContactPhone)</td>
+                <td class="text-break">@(org.User?.Email ?? "-")</td>
                 <td><span class="badge bg-secondary">@org.VerificationStatus</span></td>
                 <td>
                     <form method="post" asp-action="VerifyOrganization" class="d-inline">
@@ -32,3 +37,4 @@
         }
     </tbody>
 </table>
+</div>

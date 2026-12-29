@@ -36,6 +36,27 @@ namespace Donacare.Controllers
         private string WebRootPath => _environment.WebRootPath
             ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
 
+        // Validasi data penanggung jawab kampanye dan tanggal penyerahan donasi
+        private void ValidatePicAndHandover(
+            string? picName, string? picPosition, string? picPhone, string? picEmail,
+            DateTime? handoverDate, DateTime startDate)
+        {
+            if (string.IsNullOrWhiteSpace(picName) || picName.Trim().Length > 100)
+                ModelState.AddModelError("picName", "Nama lengkap PJ wajib diisi (maksimal 100 karakter).");
+            if (string.IsNullOrWhiteSpace(picPosition) || picPosition.Trim().Length > 100)
+                ModelState.AddModelError("picPosition", "Jabatan PJ wajib diisi (maksimal 100 karakter).");
+            if (string.IsNullOrWhiteSpace(picPhone)
+                || !System.Text.RegularExpressions.Regex.IsMatch(picPhone.Trim(), @"^[0-9+() \-]{8,30}$"))
+                ModelState.AddModelError("picPhone", "Nomor telepon/WhatsApp PJ wajib diisi (8-30 karakter angka).");
+            if (string.IsNullOrWhiteSpace(picEmail) || picEmail.Trim().Length > 100
+                || !new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(picEmail.Trim()))
+                ModelState.AddModelError("picEmail", "Email PJ wajib diisi dengan format yang benar.");
+            if (!handoverDate.HasValue)
+                ModelState.AddModelError("handoverDate", "Tanggal penyerahan donasi wajib diisi.");
+            else if (handoverDate.Value.Date < startDate.Date)
+                ModelState.AddModelError("handoverDate", "Tanggal penyerahan tidak boleh sebelum tanggal mulai kampanye.");
+        }
+
         // ==========================================
         // 1. DASHBOARD PENYELENGGARA
         // ==========================================
@@ -394,6 +415,11 @@ namespace Donacare.Controllers
             decimal targetAmount,
             DateTime startDate,
             DateTime endDate,
+            string? picName,
+            string? picPosition,
+            string? picPhone,
+            string? picEmail,
+            DateTime? handoverDate,
             IFormFile supportingDocument)
         {
             if (!IsOrganizer())
@@ -462,6 +488,22 @@ namespace Donacare.Controllers
                 );
             }
 
+            ValidatePicAndHandover(picName, picPosition, picPhone, picEmail, handoverDate, startDate);
+
+            // Proposal kampanye wajib diunggah
+            if (supportingDocument == null || supportingDocument.Length == 0)
+            {
+                ModelState.AddModelError("supportingDocument", "Proposal kampanye wajib diunggah.");
+            }
+            else
+            {
+                string proposalExtension = Path.GetExtension(supportingDocument.FileName).ToLowerInvariant();
+                if (proposalExtension != ".pdf" && proposalExtension != ".png")
+                    ModelState.AddModelError("supportingDocument", "Proposal harus berformat PDF atau PNG.");
+                else if (supportingDocument.Length > 5 * 1024 * 1024)
+                    ModelState.AddModelError("supportingDocument", "Ukuran proposal maksimal 5 MB.");
+            }
+
             if (!ModelState.IsValid)
             {
                 return View();
@@ -476,7 +518,7 @@ namespace Donacare.Controllers
             Directory.CreateDirectory(uploadFolder);
 
             string extension = Path.GetExtension(
-                supportingDocument.FileName).ToLowerInvariant();
+                supportingDocument!.FileName).ToLowerInvariant();
 
             string fileName = Guid.NewGuid().ToString("N") + extension;
 
@@ -505,6 +547,11 @@ namespace Donacare.Controllers
                 TargetAmount = targetAmount,
                 StartDate = startDate,
                 EndDate = endDate,
+                PicName = picName!.Trim(),
+                PicPosition = picPosition!.Trim(),
+                PicPhone = picPhone!.Trim(),
+                PicEmail = picEmail!.Trim(),
+                HandoverDate = handoverDate!.Value.Date,
                 CampaignStatus = "Menunggu",
                 CreatedAt = DateTime.Now
             };
@@ -712,6 +759,11 @@ namespace Donacare.Controllers
             decimal targetAmount,
             DateTime startDate,
             DateTime endDate,
+            string? picName,
+            string? picPosition,
+            string? picPhone,
+            string? picEmail,
+            DateTime? handoverDate,
             IFormFile? supportingDocument)
         {
             if (!IsOrganizer())
@@ -761,6 +813,8 @@ namespace Donacare.Controllers
                 ModelState.AddModelError(
                     "endDate",
                     "Tanggal selesai tidak boleh lebih awal dari tanggal mulai.");
+
+            ValidatePicAndHandover(picName, picPosition, picPhone, picEmail, handoverDate, startDate);
 
             // Validasi dokumen baru jika pengguna memilih file
             string extension = string.Empty;
@@ -831,6 +885,11 @@ namespace Donacare.Controllers
                 campaign.TargetAmount = targetAmount;
                 campaign.StartDate = startDate;
                 campaign.EndDate = endDate;
+                campaign.PicName = picName!.Trim();
+                campaign.PicPosition = picPosition!.Trim();
+                campaign.PicPhone = picPhone!.Trim();
+                campaign.PicEmail = picEmail!.Trim();
+                campaign.HandoverDate = handoverDate!.Value.Date;
 
                 // Kampanye yang ditolak diajukan kembali untuk verifikasi
                 if (campaign.CampaignStatus == "Ditolak")
@@ -1005,8 +1064,7 @@ namespace Donacare.Controllers
             int campaignId,
             string recipientName,
             string recipientType,
-            string description,
-            IFormFile supportingDocument)
+            string description)
         {
             if (!IsOrganizer())
                 return RedirectToAction("Login", "Account");
@@ -1048,60 +1106,8 @@ namespace Donacare.Controllers
                 return View();
             }
 
-            string? documentPath = null;
-            string? filePath = null;
-
-            if (supportingDocument != null &&
-                supportingDocument.Length > 0)
-            {
-                string extension = Path.GetExtension(
-                    supportingDocument.FileName).ToLowerInvariant();
-
-                if (extension != ".pdf" && extension != ".png")
-                {
-                    ModelState.AddModelError(
-                        "supportingDocument",
-                        "Dokumen harus PDF atau PNG.");
-                }
-                else if (supportingDocument.Length > 5 * 1024 * 1024)
-                {
-                    ModelState.AddModelError(
-                        "supportingDocument",
-                        "Ukuran dokumen maksimal 5 MB.");
-                }
-
-                if (!ModelState.IsValid)
-                {
-                    ViewBag.CampaignId = campaign.Id;
-                    ViewBag.CampaignTitle = campaign.Title;
-                    return View();
-                }
-
-                string folder = Path.Combine(
-                    _environment.WebRootPath,
-                    "uploads",
-                    "recipients");
-
-                Directory.CreateDirectory(folder);
-
-                string fileName =
-                    Guid.NewGuid().ToString("N") + extension;
-
-                filePath = Path.Combine(folder, fileName);
-                documentPath = "/uploads/recipients/" + fileName;
-            }
-
             try
             {
-                if (supportingDocument != null &&
-                    supportingDocument.Length > 0)
-                {
-                    using (var stream = new FileStream(
-                        filePath!, FileMode.Create))
-                    {
-                        await supportingDocument.CopyToAsync(stream);
-                    }
-                }
 
                 var recipient = new PenerimaDonasi
                 {
@@ -1109,7 +1115,6 @@ namespace Donacare.Controllers
                     RecipientName = recipientName.Trim(),
                     RecipientType = recipientType.Trim(),
                     Description = description?.Trim(),
-                    SupportingDocument = documentPath,
                     VerificationStatus = "Menunggu"
                 };
 
@@ -1125,9 +1130,6 @@ namespace Donacare.Controllers
             }
             catch
             {
-                if (filePath != null && System.IO.File.Exists(filePath))
-                    System.IO.File.Delete(filePath);
-
                 ModelState.AddModelError(
                     "",
                     "Terjadi kesalahan saat menyimpan data penerima.");
@@ -1236,8 +1238,7 @@ namespace Donacare.Controllers
             int id,
             string recipientName,
             string recipientType,
-            string description,
-            IFormFile? supportingDocument)
+            string description)
         {
             if (!IsOrganizer())
                 return RedirectToAction("Login", "Account");
@@ -1281,61 +1282,14 @@ namespace Donacare.Controllers
                 ModelState.AddModelError(
                     "recipientType", "Jenis penerima wajib diisi.");
 
-            string extension = string.Empty;
-
-            if (supportingDocument != null &&
-                supportingDocument.Length > 0)
-            {
-                extension = Path.GetExtension(
-                    supportingDocument.FileName).ToLowerInvariant();
-
-                if (extension != ".pdf" && extension != ".png")
-                    ModelState.AddModelError(
-                        "supportingDocument",
-                        "Dokumen harus PDF atau PNG.");
-
-                if (supportingDocument.Length > 5 * 1024 * 1024)
-                    ModelState.AddModelError(
-                        "supportingDocument",
-                        "Ukuran dokumen maksimal 5 MB.");
-            }
-
             if (!ModelState.IsValid)
             {
                 ViewBag.CampaignTitle = recipient.Campaign?.Title;
                 return View(recipient);
             }
 
-            string? newFilePath = null;
-            string? oldDocumentPath = recipient.SupportingDocument;
-
             try
             {
-                if (supportingDocument != null &&
-                    supportingDocument.Length > 0)
-                {
-                    string folder = Path.Combine(
-                        _environment.WebRootPath,
-                        "uploads",
-                        "recipients");
-
-                    Directory.CreateDirectory(folder);
-
-                    string fileName =
-                        Guid.NewGuid().ToString("N") + extension;
-
-                    newFilePath = Path.Combine(folder, fileName);
-
-                    using (var stream = new FileStream(
-                        newFilePath, FileMode.Create))
-                    {
-                        await supportingDocument.CopyToAsync(stream);
-                    }
-
-                    recipient.SupportingDocument =
-                        "/uploads/recipients/" + fileName;
-                }
-
                 recipient.RecipientName = recipientName.Trim();
                 recipient.RecipientType = recipientType.Trim();
                 recipient.Description = description?.Trim();
@@ -1350,20 +1304,6 @@ namespace Donacare.Controllers
 
                 await _context.SaveChangesAsync();
 
-                // Hapus dokumen lama setelah penyimpanan berhasil
-                if (newFilePath != null &&
-                    !string.IsNullOrEmpty(oldDocumentPath))
-                {
-                    string oldFilePath = Path.Combine(
-                        _environment.WebRootPath,
-                        "uploads",
-                        "recipients",
-                        Path.GetFileName(oldDocumentPath));
-
-                    if (System.IO.File.Exists(oldFilePath))
-                        System.IO.File.Delete(oldFilePath);
-                }
-
                 TempData["Success"] =
                     "Data penerima berhasil diperbarui.";
 
@@ -1373,12 +1313,6 @@ namespace Donacare.Controllers
             }
             catch
             {
-                if (newFilePath != null &&
-                    System.IO.File.Exists(newFilePath))
-                {
-                    System.IO.File.Delete(newFilePath);
-                }
-
                 ModelState.AddModelError(
                     "",
                     "Terjadi kesalahan saat memperbarui data penerima.");

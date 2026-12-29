@@ -8,7 +8,7 @@
     <h2>Ajukan Kampanye</h2>
 
     <p class="text-muted">
-        Lengkapi informasi kampanye dan unggah dokumen pendukung.
+        Lengkapi informasi kampanye dan unggah proposal kampanye.
     </p>
 
     @if (TempData["Error"] != null)
@@ -107,9 +107,42 @@
             </div>
         </div>
 
+        <div class="card mb-3">
+            <div class="card-header">Penanggung Jawab (PJ) Kampanye</div>
+            <div class="card-body row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="picName">Nama Lengkap PJ</label>
+                    <input type="text" id="picName" name="picName" class="form-control" maxlength="100" placeholder="Nama lengkap" autocomplete="off" required />
+                    <span class="text-danger">@Html.ValidationMessage("picName")</span>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="picPosition">Jabatan dalam Organisasi/Himpunan</label>
+                    <input type="text" id="picPosition" name="picPosition" class="form-control" maxlength="100" placeholder="Contoh: Ketua Pelaksana" autocomplete="off" required />
+                    <span class="text-danger">@Html.ValidationMessage("picPosition")</span>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="picPhone">Nomor Telepon/WhatsApp PJ</label>
+                    <input type="tel" id="picPhone" name="picPhone" class="form-control" maxlength="30" minlength="8" pattern="[0-9+\(\) \-]{8,30}" placeholder="Contoh: 081234567890" autocomplete="off" required />
+                    <span class="text-danger">@Html.ValidationMessage("picPhone")</span>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="picEmail">Email PJ</label>
+                    <input type="email" id="picEmail" name="picEmail" class="form-control" maxlength="100" placeholder="nama@email.com" autocomplete="off" required />
+                    <span class="text-danger">@Html.ValidationMessage("picEmail")</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="handoverDate">Tanggal Penyerahan Donasi</label>
+            <input type="date" id="handoverDate" name="handoverDate" class="form-control" required />
+            <small class="text-muted">Rencana tanggal donasi diserahkan kepada penerima; menjadi acuan pengunggahan bukti penyerahan.</small>
+            <div class="text-danger">@Html.ValidationMessage("handoverDate")</div>
+        </div>
+
         <div class="mb-3">
             <label class="form-label">
-                Dokumen Pendukung (PDF/PNG)
+                Proposal Kampanye (Wajib)
             </label>
 
             <input type="file"

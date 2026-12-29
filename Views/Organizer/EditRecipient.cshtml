@@ -15,8 +15,7 @@
 
     <form asp-controller="Organizer"
           asp-action="EditRecipient"
-          method="post"
-          enctype="multipart/form-data">
+          method="post">
 
         @Html.AntiForgeryToken()
 
@@ -72,37 +71,7 @@
                       rows="4">@Model.Description</textarea>
         </div>
 
-        <div class="mb-3">
-            <label class="form-label">Dokumen Saat Ini</label>
 
-            @if (!string.IsNullOrEmpty(Model.SupportingDocument))
-            {
-                <p>
-                    <a href="@Model.SupportingDocument"
-                       target="_blank"
-                       rel="noopener noreferrer">
-                        Lihat Dokumen
-                    </a>
-                </p>
-            }
-            else
-            {
-                <p class="text-muted">Belum ada dokumen.</p>
-            }
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Ganti Dokumen (Opsional)</label>
-            <input type="file"
-                   name="supportingDocument"
-                   class="form-control"
-                   accept=".pdf,.png" />
-
-            <small class="text-muted">
-                PDF atau PNG, maksimal 5 MB.
-                Kosongkan jika tidak ingin mengganti dokumen.
-            </small>
-        </div>
 
         <button type="submit" class="btn btn-primary">
             Simpan Perubahan

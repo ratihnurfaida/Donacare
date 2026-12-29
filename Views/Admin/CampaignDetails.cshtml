@@ -41,6 +41,7 @@
                     <div class="row g-3">
                         <div class="col-sm-6"><div class="small text-muted">Target dana</div><strong>Rp @Model.TargetAmount.ToString("N0")</strong></div>
                         <div class="col-sm-6"><div class="small text-muted">Periode</div><strong>@Model.StartDate.ToString("dd MMM yyyy") – @Model.EndDate.ToString("dd MMM yyyy")</strong></div>
+                        <div class="col-sm-6"><div class="small text-muted">Tanggal penyerahan donasi</div><strong>@(Model.HandoverDate?.ToString("dd MMM yyyy") ?? "Belum diisi")</strong></div>
                         <div class="col-12"><div class="small text-muted">Lokasi bencana</div>
                             @if (mapUrl != null)
                             {
@@ -48,12 +49,12 @@
                             }
                             else { <span>Belum dicantumkan</span> }
                         </div>
-                        <div class="col-12"><div class="small text-muted">Dokumen pendukung</div>
+                        <div class="col-12"><div class="small text-muted">Proposal kampanye</div>
                             @if (!string.IsNullOrWhiteSpace(Model.SupportingDocument))
                             {
-                                <a href="@Model.SupportingDocument" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary mt-1">Buka dokumen pengajuan</a>
+                                <a href="@Model.SupportingDocument" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary mt-1">Buka proposal</a>
                             }
-                            else { <span>Dokumen belum tersedia</span> }
+                            else { <span>Proposal belum tersedia</span> }
                         </div>
                     </div>
                 </div>
@@ -73,6 +74,18 @@
                     </dl>
                 </div>
             </section>
+            <section class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-white fw-semibold py-3">Penanggung Jawab Kampanye</div>
+                <div class="card-body text-break">
+                    <dl class="mb-0">
+                        <dt class="small text-muted">Nama lengkap</dt><dd>@(Model.PicName ?? "Belum diisi")</dd>
+                        <dt class="small text-muted">Jabatan</dt><dd>@(Model.PicPosition ?? "-")</dd>
+                        <dt class="small text-muted">Telepon/WhatsApp</dt><dd>@(Model.PicPhone ?? "-")</dd>
+                        <dt class="small text-muted">Email</dt><dd>@(Model.PicEmail ?? "-")</dd>
+                    </dl>
+                </div>
+            </section>
+
             <section class="card border-0 shadow-sm">
                 <div class="card-header bg-white fw-semibold py-3">Rekening penerima dana</div>
                 <div class="card-body">
@@ -81,7 +94,7 @@
                         <dt class="small text-muted">Nomor rekening</dt><dd>@(Model.BankAccountNumber ?? "-")</dd>
                         <dt class="small text-muted">Nama pemilik</dt><dd>@(Model.BankAccountName ?? "-")</dd>
                     </dl>
-                    <p class="small text-muted mb-0">Cocokkan informasi ini dengan dokumen pendukung sebelum menyetujui.</p>
+                    <p class="small text-muted mb-0">Cocokkan informasi ini dengan proposal kampanye sebelum menyetujui.</p>
                 </div>
             </section>
         </div>

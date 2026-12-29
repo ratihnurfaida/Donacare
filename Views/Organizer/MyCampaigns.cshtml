@@ -55,7 +55,8 @@
                         <th>Dana Terkumpul</th>
                         <th>Periode</th>
                         <th>Status</th>
-                        <th>Dokumen Pendukung</th>
+                        <th>Proposal Kampanye</th>
+                        <th>PJ &amp; Penyerahan</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
@@ -135,6 +136,17 @@
                             </td>
 
                             
+                            <td class="small">
+                                <strong>@(campaign.PicName ?? "PJ belum diisi")</strong>
+                                @if (campaign.PicName != null)
+                                {
+                                    <div>@campaign.PicPosition</div>
+                                    <div>@campaign.PicPhone</div>
+                                    <div>@campaign.PicEmail</div>
+                                }
+                                <div class="mt-1">Penyerahan: @(campaign.HandoverDate?.ToString("dd/MM/yyyy") ?? "belum diisi")</div>
+                            </td>
+
                             <td>
                                 <div class="d-flex flex-wrap gap-2">
                                     <a asp-controller="Organizer"

@@ -12,8 +12,7 @@
 
     <form asp-controller="Organizer"
           asp-action="CreateRecipient"
-          method="post"
-          enctype="multipart/form-data">
+          method="post">
 
         @Html.AntiForgeryToken()
 
@@ -58,19 +57,7 @@
                       rows="4"></textarea>
         </div>
 
-        <div class="mb-3">
-            <label class="form-label">Dokumen Pendukung</label>
-            <input type="file"
-                   name="supportingDocument"
-                   class="form-control"
-                   accept=".pdf,.png" />
 
-            <small class="text-muted">
-                PDF atau PNG, maksimal 5 MB. Opsional.
-            </small>
-            @Html.ValidationMessage("supportingDocument",
-                null, new { @class = "text-danger" })
-        </div>
 
         <button type="submit" class="btn btn-primary">
             Simpan Penerima

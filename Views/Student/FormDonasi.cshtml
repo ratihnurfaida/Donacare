@@ -26,6 +26,15 @@
                 </div>
             }
 
+                @if (string.IsNullOrWhiteSpace(Model.BankAccountNumber))
+                {
+                    <div class="alert alert-warning mt-3">Rekening tujuan kampanye ini belum dicantumkan. Jangan melakukan transfer sebelum rekening tersedia.</div>
+                }
+                <p class="small text-muted mt-3">
+                    Donacare tidak memindahkan uang secara otomatis. Lakukan transfer sendiri ke rekening kampanye di atas,
+                    lalu unggah bukti transfer. Donasi dihitung setelah bukti diverifikasi Admin.
+                </p>
+
             <hr />
 
             <form asp-controller="Student"

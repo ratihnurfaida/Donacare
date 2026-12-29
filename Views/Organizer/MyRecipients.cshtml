@@ -3,6 +3,7 @@
 
 @{
     ViewData["Title"] = "Penerima Donasi";
+    var hasOldDocuments = Model != null && Model.Any(r => !string.IsNullOrEmpty(r.SupportingDocument));
 }
 
 <div class="container mt-4 mb-5">
@@ -54,7 +55,7 @@
                         <th>Nama Penerima</th>
                         <th>Jenis Penerima</th>
                         <th>Deskripsi</th>
-                        <th>Dokumen</th>
+                        @if (hasOldDocuments) { <th>Dokumen Lama</th> }
                         <th>Status Verifikasi</th>
                         <th>Aksi</th>
                     </tr>
@@ -76,6 +77,8 @@
 
                             <td>@recipient.Description</td>
 
+                            @if (hasOldDocuments)
+                            {
                             <td>
                                 @if (!string.IsNullOrEmpty(recipient.SupportingDocument))
                                 {
@@ -93,6 +96,7 @@
                                     </span>
                                 }
                             </td>
+                            }
 
                             <td>
                                 @if (recipient.VerificationStatus == "Menunggu")
@@ -124,21 +128,6 @@
                                        class="btn btn-sm btn-warning mb-1">
                                         Edit
                                     </a>
-
-                                    <form asp-controller="Organizer"
-                                          asp-action="DeleteRecipient"
-                                          asp-route-id="@recipient.Id"
-                                          method="post"
-                                          class="d-inline"
-                                          onsubmit="return confirm('Apakah kamu yakin ingin menghapus penerima ini?');">
-
-                                        @Html.AntiForgeryToken()
-
-                                        <button type="submit"
-                                                class="btn btn-sm btn-danger mb-1">
-                                            Hapus
-                                        </button>
-                                    </form>
                                 }
                                 else
                                 {
